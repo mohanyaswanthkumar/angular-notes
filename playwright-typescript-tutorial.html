@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playwright with TypeScript — Complete Tutorial</title>
+<style>
+:root{
+  --ink:#0d1b2a;
+  --ink-2:#13253a;
+  --accent:#2ee6a8;
+  --accent-dim:#1b9e73;
+  --paper:#fbf9f4;
+  --paper-2:#f2efe6;
+  --line:#e4ded0;
+  --text:#20272b;
+  --muted:#5c6670;
+  --code-bg:#0f1720;
+  --code-text:#d8e2e8;
+  --amber:#e0a12e;
+  --rose:#d9636c;
+  --font-display:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--text);
+  line-height:1.65;
+}
+a{color:var(--accent-dim);text-decoration:none;}
+a:hover{text-decoration:underline;}
+::selection{background:var(--accent);color:#08201a;}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--ink);
+  color:#eef4f2;
+  padding:0 20px;
+  height:56px;
+  border-bottom:3px solid var(--accent);
+}
+.topbar .brand{
+  font-family:var(--font-display);
+  font-size:1.25rem;
+  font-weight:700;
+  letter-spacing:.3px;
+  display:flex;align-items:center;gap:10px;
+}
+.brand .mark{
+  width:26px;height:26px;border-radius:6px;
+  background:conic-gradient(from 200deg, var(--accent), var(--accent-dim), var(--accent));
+  display:inline-block;
+}
+.topbar .sub{font-size:.72rem;color:#9db3ac;font-family:var(--font-mono);letter-spacing:.5px;}
+.burger{display:none;background:none;border:1px solid #33465a;color:#eef4f2;padding:6px 10px;border-radius:6px;font-size:1rem;cursor:pointer;}
+
+/* ===== LAYOUT ===== */
+.layout{display:flex;max-width:1500px;margin:0 auto;align-items:flex-start;}
+.sidebar{
+  width:300px;flex-shrink:0;
+  position:sticky;top:56px;
+  height:calc(100vh - 56px);
+  overflow-y:auto;
+  background:var(--ink-2);
+  color:#d7e4e0;
+  padding:18px 0 60px;
+  border-right:1px solid #0a1622;
+}
+.sidebar::-webkit-scrollbar{width:8px;}
+.sidebar::-webkit-scrollbar-thumb{background:#274156;border-radius:4px;}
+.sidebar .grp-title{
+  font-family:var(--font-mono);
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:1.4px;
+  color:var(--accent);
+  padding:16px 20px 6px;
+  opacity:.85;
+}
+.sidebar nav a{
+  display:block;
+  padding:6px 20px 6px 26px;
+  color:#c4d3d0;
+  font-size:.86rem;
+  border-left:3px solid transparent;
+}
+.sidebar nav a:hover{background:#182e42;text-decoration:none;color:#fff;}
+.sidebar nav a.active{
+  border-left:3px solid var(--accent);
+  background:#152a3d;
+  color:var(--accent);
+  font-weight:600;
+}
+.sidebar .num{color:var(--muted);font-family:var(--font-mono);margin-right:6px;font-size:.75em;}
+
+main{flex:1;min-width:0;padding:0;}
+.content-wrap{max-width:920px;margin:0 auto;padding:36px 44px 120px;}
+
+/* ===== HERO ===== */
+.hero{
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(46,230,168,.16), transparent 55%),
+    var(--ink);
+  color:#eef4f2;
+  padding:64px 44px 54px;
+  border-bottom:1px solid #08131e;
+}
+.hero-inner{max-width:920px;margin:0 auto;}
+.hero .kicker{
+  font-family:var(--font-mono);color:var(--accent);letter-spacing:2px;
+  font-size:.78rem;text-transform:uppercase;margin-bottom:14px;
+}
+.hero h1{
+  font-family:var(--font-display);
+  font-size:2.7rem;
+  margin:0 0 16px;
+  line-height:1.15;
+}
+.hero p.lead{
+  font-size:1.08rem;color:#b9c9c4;max-width:680px;margin:0 0 22px;
+}
+.hero .stat-row{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;}
+.hero .stat{font-family:var(--font-mono);}
+.hero .stat b{display:block;font-size:1.5rem;color:var(--accent);font-family:var(--font-display);}
+.hero .stat span{font-size:.72rem;color:#8fa39c;text-transform:uppercase;letter-spacing:1px;}
+
+/* ===== SECTIONS ===== */
+section.topic{padding-top:26px;margin-top:10px;border-top:1px solid var(--line);}
+section.topic:first-of-type{border-top:none;}
+.topic h2{
+  font-family:var(--font-display);
+  font-size:1.9rem;
+  margin:0 0 6px;
+  color:var(--ink);
+  display:flex;align-items:baseline;gap:12px;
+}
+.topic h2 .idx{
+  font-family:var(--font-mono);font-size:.95rem;color:var(--accent-dim);
+  background:#e3f9f0;padding:2px 8px;border-radius:5px;
+}
+.topic h3{font-family:var(--font-display);font-size:1.28rem;margin:28px 0 8px;color:#173428;}
+.topic h4{font-size:1rem;margin:20px 0 6px;color:#2d3a3f;text-transform:uppercase;letter-spacing:.6px;font-family:var(--font-mono);}
+.topic p{margin:10px 0;color:#333d40;}
+.topic ul, .topic ol{margin:8px 0 14px;padding-left:22px;color:#333d40;}
+.topic li{margin:5px 0;}
+.topic table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:.92rem;}
+.topic th{background:var(--ink);color:#eef4f2;text-align:left;padding:9px 12px;font-family:var(--font-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;}
+.topic td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+.topic tr:nth-child(even) td{background:#f5f2ea;}
+code.inline{
+  background:#eef1e8;border:1px solid #ddd6c2;color:#8a3b12;
+  padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:.87em;
+}
+
+/* callouts */
+.note, .tip, .warn{
+  border-left:4px solid var(--accent-dim);
+  background:#eefaf4;
+  padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0;
+  font-size:.92rem;
+}
+.note b, .tip b, .warn b{font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;}
+.tip{border-color:var(--amber);background:#fdf6e6;}
+.warn{border-color:var(--rose);background:#fdedee;}
+
+/* code blocks */
+.code-block{
+  margin:14px 0 20px;border-radius:10px;overflow:hidden;
+  border:1px solid #1c2b38;box-shadow:0 8px 22px -14px rgba(0,0,0,.4);
+}
+.code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  background:#101d29;color:#9db3ac;
+  padding:7px 14px;font-family:var(--font-mono);font-size:.72rem;
+  letter-spacing:.5px;text-transform:uppercase;
+  border-bottom:1px solid #1c2b38;
+}
+.code-head .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+.code-head .fname{opacity:.85;}
+.copy-btn{
+  background:#1c2b38;color:#c9d6d3;border:none;padding:3px 10px;border-radius:5px;
+  font-family:var(--font-mono);font-size:.68rem;cursor:pointer;letter-spacing:.5px;
+}
+.copy-btn:hover{background:var(--accent-dim);color:#08201a;}
+pre.code{
+  margin:0;background:var(--code-bg);color:var(--code-text);
+  padding:16px 18px;overflow-x:auto;font-family:var(--font-mono);
+  font-size:.86rem;line-height:1.6;
+}
+pre.code .kw{color:#8fd3fe;} pre.code .str{color:#c9e88f;} pre.code .cm{color:#6b7b8a;font-style:italic;}
+pre.code .fn{color:#f2c879;} pre.code .tag{color:#e69ad6;}
+
+.output-block{
+  margin:0 0 20px;border-radius:0 0 10px 10px;overflow:hidden;
+  border:1px solid #c9c1a4;border-top:none;
+}
+.output-head{
+  background:#3a3220;color:#f0e6c8;
+  padding:6px 14px;font-family:var(--font-mono);font-size:.7rem;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+pre.output{
+  margin:0;background:#221e14;color:#c9d9c0;padding:14px 18px;
+  font-family:var(--font-mono);font-size:.83rem;overflow-x:auto;line-height:1.55;
+}
+pre.output .pass{color:#7be6a2;} pre.output .fail{color:#f28b8b;} pre.output .info{color:#8fbfe0;}
+
+/* attach output directly below its code block */
+.code-block + .output-block{margin-top:-20px;}
+
+/* pill / badge */
+.badge{display:inline-block;background:var(--ink);color:var(--accent);font-family:var(--font-mono);font-size:.68rem;padding:2px 9px;border-radius:20px;letter-spacing:.5px;margin-left:8px;vertical-align:middle;}
+
+/* cheatsheet grid */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0;}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+.card h4{margin-top:0;color:var(--ink);}
+.card code{display:block;font-family:var(--font-mono);font-size:.8rem;background:#fff;border:1px solid var(--line);padding:6px 8px;border-radius:6px;margin:4px 0;color:#173428;}
+
+footer{
+  background:var(--ink);color:#93a6a0;text-align:center;padding:40px 20px;
+  font-family:var(--font-mono);font-size:.78rem;
+}
+footer .accent{color:var(--accent);}
+
+/* Back to top */
+.totop{
+  position:fixed;right:26px;bottom:26px;
+  background:var(--ink);color:var(--accent);border:1px solid var(--accent-dim);
+  border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1.1rem;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;
+  z-index:60;
+}
+.totop.show{opacity:1;pointer-events:auto;}
+
+/* TOC index number badges used inline in section headers */
+.progress-track{position:sticky;top:0;height:3px;background:var(--paper-2);z-index:70;}
+.progress-fill{height:100%;background:var(--accent);width:0%;}
+
+@media (max-width:980px){
+  .sidebar{position:fixed;left:-320px;top:56px;height:calc(100vh - 56px);z-index:80;transition:left .25s;box-shadow:10px 0 30px rgba(0,0,0,.3);}
+  .sidebar.open{left:0;}
+  .burger{display:inline-block;}
+  .content-wrap{padding:24px 20px 100px;}
+  .hero{padding:40px 20px 34px;}
+  .hero h1{font-size:2rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="topbar">
+  <div class="brand"><span class="mark"></span> Playwright + TypeScript <span class="sub">&nbsp;// complete guide</span></div>
+  <button class="burger" id="burgerBtn">☰ Menu</button>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="grp-title">Getting Started</div>
+    <nav>
+      <a href="#intro"><span class="num">01</span>Introduction</a>
+      <a href="#features"><span class="num">02</span>Why Playwright</a>
+      <a href="#architecture"><span class="num">03</span>Architecture</a>
+      <a href="#installation"><span class="num">04</span>Installation &amp; Setup</a>
+      <a href="#project-structure"><span class="num">05</span>Project Structure</a>
+      <a href="#config"><span class="num">06</span>The Config File</a>
+    </nav>
+    <div class="grp-title">Writing Tests</div>
+    <nav>
+      <a href="#first-test"><span class="num">07</span>Your First Test</a>
+      <a href="#test-anatomy"><span class="num">08</span>Test / Describe / Hooks</a>
+      <a href="#locators"><span class="num">09</span>Locators In Depth</a>
+      <a href="#actions"><span class="num">10</span>Actions</a>
+      <a href="#assertions"><span class="num">11</span>Assertions</a>
+      <a href="#autowait"><span class="num">12</span>Auto-Waiting</a>
+    </nav>
+    <div class="grp-title">Core Concepts</div>
+    <nav>
+      <a href="#fixtures"><span class="num">13</span>Fixtures</a>
+      <a href="#pom"><span class="num">14</span>Page Object Model</a>
+      <a href="#elements"><span class="num">15</span>Handling UI Elements</a>
+      <a href="#network"><span class="num">16</span>Network Mocking</a>
+      <a href="#api-testing"><span class="num">17</span>API Testing</a>
+    </nav>
+    <div class="grp-title">Advanced</div>
+    <nav>
+      <a href="#visual"><span class="num">18</span>Screenshots &amp; Visual Testing</a>
+      <a href="#debugging"><span class="num">19</span>Debugging &amp; Tracing</a>
+      <a href="#projects"><span class="num">20</span>Browsers, Devices &amp; Projects</a>
+      <a href="#auth"><span class="num">21</span>Authentication &amp; Storage State</a>
+      <a href="#parallel"><span class="num">22</span>Parallelism, Retries, Tags</a>
+      <a href="#reporters"><span class="num">23</span>Reporters</a>
+      <a href="#cicd"><span class="num">24</span>CI/CD Integration</a>
+    </nav>
+    <div class="grp-title">Wrap Up</div>
+    <nav>
+      <a href="#best-practices"><span class="num">25</span>Best Practices</a>
+      <a href="#sample-project"><span class="num">26</span>End-to-End Sample Project</a>
+      <a href="#cheatsheet"><span class="num">27</span>Command &amp; API Cheatsheet</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="kicker">Tutorial · TypeScript Edition</div>
+        <h1>Learn Playwright with TypeScript<br>— Start to Finish</h1>
+        <p class="lead">A complete, in-depth reference for automating and testing web applications with Playwright and TypeScript: setup, locators, actions, assertions, fixtures, the Page Object Model, network mocking, API testing, visual testing, debugging, CI/CD, and a full worked project — with runnable examples and expected output for every concept.</p>
+        <div class="stat-row">
+          <div class="stat"><b>27</b><span>Chapters</span></div>
+          <div class="stat"><b>80+</b><span>Code Examples</span></div>
+          <div class="stat"><b>TS</b><span>Strict Typed</span></div>
+          <div class="stat"><b>E2E</b><span>+ API Testing</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-wrap">
+
+<!-- ================= 01 INTRO ================= -->
+<section class="topic" id="intro">
+<h2><span class="idx">01</span> Introduction to Playwright</h2>
+<p><b>Playwright</b> is an open-source browser automation and end-to-end testing framework created by Microsoft. It allows you to write scripts that control real browsers — <b>Chromium</b>, <b>Firefox</b>, and <b>WebKit</b> — programmatically, to test web applications the way a real user would: clicking buttons, filling forms, navigating pages, uploading files, and verifying that the correct content appears on screen.</p>
+<p>Playwright ships official language bindings for <b>TypeScript/JavaScript</b>, <b>Python</b>, <b>.NET (C#)</b>, and <b>Java</b>. This tutorial focuses on the <b>TypeScript</b> API, which is the most feature-complete and the one Playwright's own test runner (<code class="inline">@playwright/test</code>) is built around.</p>
+
+<h3>What can you build with it?</h3>
+<ul>
+<li><b>End-to-end (E2E) tests</b> — verify complete user journeys (login, checkout, search) across real browsers.</li>
+<li><b>Component tests</b> — mount and test individual UI components in isolation.</li>
+<li><b>API tests</b> — send HTTP requests and assert on responses, without opening a browser at all.</li>
+<li><b>Visual regression tests</b> — compare screenshots pixel-by-pixel across builds.</li>
+<li><b>Web scraping / automation scripts</b> — drive a browser to extract data or automate repetitive tasks.</li>
+</ul>
+
+<div class="note"><b>Note</b>Playwright is not just a library — it comes with its own test runner (<code class="inline">@playwright/test</code>), a code generator (<code class="inline">codegen</code>), a trace viewer, an HTML reporter, and a VS Code extension. This tutorial uses the official test runner throughout, since that is the standard, production-grade way to use Playwright with TypeScript.</div>
+
+<h3>A one-line mental model</h3>
+<p>Think of Playwright as: <code class="inline">Browser</code> → <code class="inline">BrowserContext</code> (an isolated, incognito-like session) → <code class="inline">Page</code> (a tab) → <code class="inline">Locator</code> (a reference to one or more elements on that page). Everything you do — clicking, typing, asserting — happens through a <code class="inline">Locator</code> on a <code class="inline">Page</code> that lives inside a <code class="inline">BrowserContext</code>.</p>
+</section>
+
+<!-- ================= 02 FEATURES ================= -->
+<section class="topic" id="features">
+<h2><span class="idx">02</span> Why Playwright?</h2>
+<p>There are several browser automation tools (Selenium, Cypress, Puppeteer). Playwright's design solves problems that made older tools slow and flaky.</p>
+
+<table>
+<tr><th>Capability</th><th>Playwright</th><th>Selenium</th><th>Cypress</th></tr>
+<tr><td>Multi-browser (Chromium, Firefox, WebKit)</td><td>✔ Yes, one API</td><td>✔ Yes</td><td>Chromium-family only (+ experimental WebKit)</td></tr>
+<tr><td>Auto-waiting for elements</td><td>✔ Built-in</td><td>✘ Manual waits</td><td>✔ Built-in</td></tr>
+<tr><td>Multiple tabs / windows / origins</td><td>✔ Native support</td><td>Possible, clunky</td><td>✘ Limited</td></tr>
+<tr><td>Runs true parallel workers</td><td>✔ Yes, out of the box</td><td>Needs grid setup</td><td>Paid dashboard for full parallelism</td></tr>
+<tr><td>Network interception</td><td>✔ First-class <code class="inline">page.route()</code></td><td>Limited</td><td>✔ <code class="inline">cy.intercept()</code></td></tr>
+<tr><td>Auto-generated trace with time-travel debugging</td><td>✔ Trace Viewer</td><td>✘</td><td>✔ (paid dashboard)</td></tr>
+<tr><td>Mobile emulation</td><td>✔ Device presets</td><td>Limited</td><td>Limited</td></tr>
+<tr><td>Language bindings</td><td>TS/JS, Python, Java, .NET</td><td>Many</td><td>JS/TS only</td></tr>
+</table>
+
+<h3>Key features explained</h3>
+<ul>
+<li><b>Auto-wait:</b> Before every action, Playwright waits for the element to be attached, visible, stable (not animating), and enabled — no manual <code class="inline">sleep()</code> calls.</li>
+<li><b>Web-first assertions:</b> <code class="inline">expect(locator).toBeVisible()</code> retries automatically until it passes or times out, eliminating flaky race conditions.</li>
+<li><b>Browser contexts:</b> Each test gets a fresh, isolated "incognito" environment — no cookie/cache leakage between tests, and contexts are cheap to create (milliseconds, not a new browser process).</li>
+<li><b>Codegen:</b> Record actions in a real browser and get generated TypeScript code instantly.</li>
+<li><b>Trace Viewer:</b> A full timeline with DOM snapshots, network calls, console logs, and screenshots for every step of a failed test.</li>
+</ul>
+</section>
+
+<!-- ================= 03 ARCHITECTURE ================= -->
+<section class="topic" id="architecture">
+<h2><span class="idx">03</span> Architecture Overview</h2>
+<p>Understanding Playwright's object hierarchy makes everything else in this tutorial click into place.</p>
+
+<div class="grid-cards">
+<div class="card"><h4>Browser</h4><p>A single instance of Chromium, Firefox, or WebKit. Launched once per test file/worker.</p><code>const browser = await chromium.launch();</code></div>
+<div class="card"><h4>BrowserContext</h4><p>An isolated session — its own cookies, storage, cache. Like a fresh incognito window. Cheap to create.</p><code>const context = await browser.newContext();</code></div>
+<div class="card"><h4>Page</h4><p>A single tab inside a context. Most of your test interacts with a <code>Page</code>.</p><code>const page = await context.newPage();</code></div>
+<div class="card"><h4>Locator</h4><p>A lazy, chainable reference to element(s) matching a selector. Re-queries the DOM every time it's used.</p><code>const btn = page.getByRole('button');</code></div>
+</div>
+
+<div class="note"><b>Note</b>When you use <code class="inline">@playwright/test</code> (the recommended approach, used for the rest of this tutorial), the <code class="inline">browser</code>, <code class="inline">context</code>, and <code class="inline">page</code> objects are created and destroyed for you automatically via <b>fixtures</b> — you rarely call <code class="inline">chromium.launch()</code> yourself.</div>
+
+<h3>How Playwright actually drives the browser</h3>
+<p>Playwright does not use the WebDriver protocol (used by Selenium). Instead, it communicates with browsers over each browser engine's own low-level automation protocol (e.g. Chrome DevTools Protocol for Chromium) using a single persistent WebSocket connection. This is why it's faster and more reliable than WebDriver-based tools, and why it can do things WebDriver struggles with, like intercepting network requests or controlling multiple tabs at once.</p>
+</section>
+
+<!-- ================= 04 INSTALLATION ================= -->
+<section class="topic" id="installation">
+<h2><span class="idx">04</span> Installation &amp; Setup</h2>
+
+<h3>Prerequisites</h3>
+<ul>
+<li>Node.js version 18 or later (LTS recommended)</li>
+<li>npm, yarn, or pnpm</li>
+<li>VS Code (recommended, with the official "Playwright Test for VSCode" extension)</li>
+</ul>
+
+<h3>Step 1 — Create a new project and install Playwright</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npm init playwright@latest</pre>
+</div>
+<div class="output-block"><div class="output-head">prompt sequence</div><pre class="output"><span class="info">√</span> Do you want to use TypeScript or JavaScript? · <span class="pass">TypeScript</span>
+<span class="info">√</span> Where to put your end-to-end tests? · <span class="pass">tests</span>
+<span class="info">√</span> Add a GitHub Actions workflow? · <span class="pass">Yes</span>
+<span class="info">√</span> Install Playwright browsers (can be done manually via 'npx playwright install')? · <span class="pass">Yes</span>
+
+Installing Playwright Test (npm i --save-dev @playwright/test)…
+Downloading browsers (npx playwright install)…
+✔ Success! Created a Playwright Test project</pre></div>
+
+<p>This scaffolds an entire working project for you: a <code class="inline">playwright.config.ts</code>, a <code class="inline">tests/</code> folder with a sample spec, a <code class="inline">tests-examples/</code> folder, and a GitHub Actions workflow. It also downloads the actual browser binaries (Chromium, Firefox, WebKit) into a local cache.</p>
+
+<h3>Step 2 — Manual installation (adding to an existing project)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npm install -D @playwright/test
+npx playwright install          <span class="cm"># downloads all browser binaries</span>
+npx playwright install chromium <span class="cm"># or just one browser</span>
+npx playwright install --with-deps <span class="cm"># also installs OS-level dependencies (Linux CI)</span></pre>
+</div>
+
+<h3>Step 3 — Run the sample test</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test</pre>
+</div>
+<div class="output-block"><div class="output-head">console output</div><pre class="output">Running 6 tests using 3 workers
+
+  <span class="pass">✓</span>  1 [chromium] › example.spec.ts:3:1 › has title (612ms)
+  <span class="pass">✓</span>  2 [chromium] › example.spec.ts:9:1 › get started link (843ms)
+  <span class="pass">✓</span>  3 [firefox] › example.spec.ts:3:1 › has title (701ms)
+  <span class="pass">✓</span>  4 [firefox] › example.spec.ts:9:1 › get started link (912ms)
+  <span class="pass">✓</span>  5 [webkit] › example.spec.ts:3:1 › has title (588ms)
+  <span class="pass">✓</span>  6 [webkit] › example.spec.ts:9:1 › get started link (799ms)
+
+  <span class="pass">6 passed</span> (4.5s)
+
+To open last HTML report run:
+  npx playwright show-report</pre></div>
+
+<h3>Useful CLI flags</h3>
+<table>
+<tr><th>Command</th><th>Purpose</th></tr>
+<tr><td><code class="inline">npx playwright test --ui</code></td><td>Opens the interactive UI Mode — watch tests run, time-travel through steps</td></tr>
+<tr><td><code class="inline">npx playwright test --headed</code></td><td>Runs with a visible browser window instead of headless</td></tr>
+<tr><td><code class="inline">npx playwright test --debug</code></td><td>Opens the Playwright Inspector for step-by-step debugging</td></tr>
+<tr><td><code class="inline">npx playwright codegen playwright.dev</code></td><td>Records your clicks/typing and generates TypeScript code</td></tr>
+<tr><td><code class="inline">npx playwright show-report</code></td><td>Opens the last HTML test report in a browser</td></tr>
+</table>
+</section>
+
+<!-- ================= 05 PROJECT STRUCTURE ================= -->
+<section class="topic" id="project-structure">
+<h2><span class="idx">05</span> Project Structure</h2>
+<p>A typical Playwright + TypeScript project looks like this:</p>
+<div class="code-block">
+<div class="code-head"><span class="fname">folder tree</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">my-app/
+├── tests/
+│   ├── login.spec.ts
+│   ├── checkout.spec.ts
+│   └── api/
+│       └── users.spec.ts
+├── pages/                     <span class="cm"># Page Object Model classes</span>
+│   ├── LoginPage.ts
+│   └── DashboardPage.ts
+├── fixtures/
+│   └── test-options.ts        <span class="cm"># custom fixtures</span>
+├── test-data/
+│   └── users.json
+├── playwright.config.ts
+├── package.json
+├── tsconfig.json
+└── .github/workflows/playwright.yml</pre>
+</div>
+<ul>
+<li><code class="inline">tests/</code> — all your <code class="inline">*.spec.ts</code> files, Playwright auto-discovers files matching this pattern.</li>
+<li><code class="inline">pages/</code> — Page Object classes (covered in Chapter 14).</li>
+<li><code class="inline">playwright.config.ts</code> — the single source of truth for browsers, timeouts, base URL, reporters, etc.</li>
+</ul>
+</section>
+
+<!-- ================= 06 CONFIG ================= -->
+<section class="topic" id="config">
+<h2><span class="idx">06</span> The Configuration File</h2>
+<p><code class="inline">playwright.config.ts</code> controls everything about how your tests run — which browsers, base URL, timeouts, retries, reporters, and more.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">playwright.config.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { defineConfig, devices } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="kw">export default</span> defineConfig({
+  testDir: <span class="str">'./tests'</span>,               <span class="cm">// where tests live</span>
+  fullyParallel: <span class="kw">true</span>,                 <span class="cm">// run files in parallel</span>
+  forbidOnly: <span class="kw">!!</span>process.env.CI,        <span class="cm">// fail build if test.only left in code</span>
+  retries: process.env.CI ? <span class="str">2</span> : <span class="str">0</span>,  <span class="cm">// auto-retry flaky tests on CI</span>
+  workers: process.env.CI ? <span class="str">1</span> : <span class="kw">undefined</span>,
+  reporter: <span class="str">'html'</span>,
+  timeout: <span class="str">30_000</span>,                   <span class="cm">// per-test timeout (ms)</span>
+  expect: { timeout: <span class="str">5_000</span> },        <span class="cm">// per-assertion timeout</span>
+
+  use: {
+    baseURL: <span class="str">'http://localhost:3000'</span>,
+    trace: <span class="str">'on-first-retry'</span>,          <span class="cm">// collect trace only when retrying</span>
+    screenshot: <span class="str">'only-on-failure'</span>,
+    video: <span class="str">'retain-on-failure'</span>,
+    actionTimeout: <span class="str">10_000</span>,
+  },
+
+  projects: [
+    { name: <span class="str">'chromium'</span>, use: { ...devices[<span class="str">'Desktop Chrome'</span>] } },
+    { name: <span class="str">'firefox'</span>,  use: { ...devices[<span class="str">'Desktop Firefox'</span>] } },
+    { name: <span class="str">'webkit'</span>,   use: { ...devices[<span class="str">'Desktop Safari'</span>] } },
+    { name: <span class="str">'Mobile Chrome'</span>, use: { ...devices[<span class="str">'Pixel 7'</span>] } },
+  ],
+
+  webServer: {                            <span class="cm">// auto-start your app before tests</span>
+    command: <span class="str">'npm run start'</span>,
+    url: <span class="str">'http://localhost:3000'</span>,
+    reuseExistingServer: <span class="kw">!</span>process.env.CI,
+  },
+});</pre>
+</div>
+
+<h3>Important config options explained</h3>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code class="inline">testDir</code></td><td>Root folder Playwright scans for spec files.</td></tr>
+<tr><td><code class="inline">fullyParallel</code></td><td>Runs every <em>test</em>, not just every file, in parallel across workers.</td></tr>
+<tr><td><code class="inline">retries</code></td><td>Number of times a failing test is re-run before being marked failed. Great for reducing CI flakiness.</td></tr>
+<tr><td><code class="inline">use.baseURL</code></td><td>Lets you write <code class="inline">page.goto('/login')</code> instead of the full URL everywhere.</td></tr>
+<tr><td><code class="inline">use.trace</code></td><td>Controls trace recording: <code class="inline">'off' | 'on' | 'retain-on-failure' | 'on-first-retry'</code>.</td></tr>
+<tr><td><code class="inline">projects</code></td><td>Defines the matrix of browsers/devices/configurations tests run against.</td></tr>
+<tr><td><code class="inline">webServer</code></td><td>Automatically boots your dev server before the test run and tears it down after.</td></tr>
+</table>
+</section>
+
+<!-- ================= 07 FIRST TEST ================= -->
+<section class="topic" id="first-test">
+<h2><span class="idx">07</span> Your First Test</h2>
+<p>Every Playwright Test file imports <code class="inline">test</code> and <code class="inline">expect</code> from <code class="inline">@playwright/test</code>.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/homepage.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+test(<span class="str">'homepage has correct title and heading'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'https://playwright.dev'</span>);
+
+  <span class="cm">// Assert the page title contains "Playwright"</span>
+  <span class="kw">await</span> expect(page).toHaveTitle(<span class="fn">/Playwright/</span>);
+
+  <span class="cm">// Locate the "Get started" link and click it</span>
+  <span class="kw">const</span> getStarted = page.getByRole(<span class="str">'link'</span>, { name: <span class="str">'Get started'</span> });
+  <span class="kw">await</span> getStarted.click();
+
+  <span class="cm">// Confirm we landed on the Installation page</span>
+  <span class="kw">await</span> expect(page.getByRole(<span class="str">'heading'</span>, { name: <span class="str">'Installation'</span> }))
+    .toBeVisible();
+});</pre>
+</div>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test homepage.spec.ts --headed</pre>
+</div>
+<div class="output-block"><div class="output-head">console output</div><pre class="output">Running 3 tests using 3 workers
+  <span class="pass">✓</span>  [chromium] › homepage.spec.ts:3:1 › homepage has correct title and heading (1.2s)
+  <span class="pass">✓</span>  [firefox]  › homepage.spec.ts:3:1 › homepage has correct title and heading (1.4s)
+  <span class="pass">✓</span>  [webkit]   › homepage.spec.ts:3:1 › homepage has correct title and heading (1.1s)
+
+  <span class="pass">3 passed</span> (3.8s)</pre></div>
+
+<p>Notice the test function receives a <code class="inline">{ page }</code> object — this is a <b>fixture</b>, automatically created and destroyed per test by the test runner (more in Chapter 13).</p>
+
+<h3>Generating this code automatically with Codegen</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright codegen https://playwright.dev</pre>
+</div>
+<p>This opens a real browser window plus an "Inspector" window. Every click/type you perform is recorded live as TypeScript code you can copy straight into a spec file — an excellent way to discover selectors for elements you don't know how to target yet.</p>
+</section>
+
+<!-- ================= 08 TEST ANATOMY ================= -->
+<section class="topic" id="test-anatomy">
+<h2><span class="idx">08</span> Test, Describe &amp; Hooks</h2>
+
+<h3>test() and test.describe()</h3>
+<p>Group related tests with <code class="inline">test.describe()</code> — this creates readable reports and lets hooks apply to just that group.</p>
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/auth.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+test.describe(<span class="str">'Authentication'</span>, () => {
+
+  test.beforeAll(<span class="kw">async</span> () => {
+    <span class="cm">// runs once before ALL tests in this describe block</span>
+    console.log(<span class="str">'Seeding test database…'</span>);
+  });
+
+  test.beforeEach(<span class="kw">async</span> ({ page }) => {
+    <span class="cm">// runs before EVERY test below</span>
+    <span class="kw">await</span> page.goto(<span class="str">'/login'</span>);
+  });
+
+  test(<span class="str">'shows error on invalid credentials'</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.getByLabel(<span class="str">'Email'</span>).fill(<span class="str">'bad@user.com'</span>);
+    <span class="kw">await</span> page.getByLabel(<span class="str">'Password'</span>).fill(<span class="str">'wrongpass'</span>);
+    <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Sign in'</span> }).click();
+    <span class="kw">await</span> expect(page.getByText(<span class="str">'Invalid credentials'</span>)).toBeVisible();
+  });
+
+  test(<span class="str">'logs in successfully with valid credentials'</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.getByLabel(<span class="str">'Email'</span>).fill(<span class="str">'user@example.com'</span>);
+    <span class="kw">await</span> page.getByLabel(<span class="str">'Password'</span>).fill(<span class="str">'CorrectPass1!'</span>);
+    <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Sign in'</span> }).click();
+    <span class="kw">await</span> expect(page).toHaveURL(<span class="str">'/dashboard'</span>);
+  });
+
+  test.afterEach(<span class="kw">async</span> ({ page }, testInfo) => {
+    <span class="kw">if</span> (testInfo.status !== testInfo.expectedStatus) {
+      console.log(<span class="fn">`Test ${testInfo.title} failed with status ${testInfo.status}`</span>);
+    }
+  });
+
+  test.afterAll(<span class="kw">async</span> () => {
+    console.log(<span class="str">'Cleaning up test database…'</span>);
+  });
+});</pre>
+</div>
+
+<h3>Hook execution order</h3>
+<div class="output-block"><div class="output-head">execution order for 2 tests</div><pre class="output">beforeAll
+  beforeEach → test 1 → afterEach
+  beforeEach → test 2 → afterEach
+afterAll</pre></div>
+
+<h3>Other test modifiers</h3>
+<table>
+<tr><th>Modifier</th><th>Purpose</th></tr>
+<tr><td><code class="inline">test.skip(condition, reason)</code></td><td>Skip a test conditionally</td></tr>
+<tr><td><code class="inline">test.only(...)</code></td><td>Run only this test (great for local debugging, blocked in CI by <code class="inline">forbidOnly</code>)</td></tr>
+<tr><td><code class="inline">test.fixme(...)</code></td><td>Marks a known-broken test, skipped, tracked</td></tr>
+<tr><td><code class="inline">test.slow()</code></td><td>Triples the timeout for a known-slow test</td></tr>
+<tr><td><code class="inline">test.step('name', fn)</code></td><td>Groups actions into a named, collapsible step in reports/traces</td></tr>
+</table>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">using test.step</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'checkout flow'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> test.step(<span class="str">'Add product to cart'</span>, <span class="kw">async</span> () => {
+    <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Add to cart'</span> }).click();
+  });
+  <span class="kw">await</span> test.step(<span class="str">'Go to checkout and pay'</span>, <span class="kw">async</span> () => {
+    <span class="kw">await</span> page.getByRole(<span class="str">'link'</span>, { name: <span class="str">'Checkout'</span> }).click();
+    <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Pay now'</span> }).click();
+  });
+});</pre>
+</div>
+</section>
+
+<!-- ================= 09 LOCATORS ================= -->
+<section class="topic" id="locators">
+<h2><span class="idx">09</span> Locators In Depth <span class="badge">core concept</span></h2>
+<p>A <b>Locator</b> is Playwright's central abstraction for finding elements. Unlike older tools that grab an element once (which can go "stale" if the DOM re-renders), a Locator stores <em>how</em> to find the element and re-locates it fresh every time you use it. This is what makes auto-waiting and retry-ability possible.</p>
+
+<h3>Recommended locators (in priority order)</h3>
+<p>Playwright recommends locating elements the way a user or assistive technology would — by role, label, text — rather than brittle CSS classes or XPath.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">recommended locators</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// 1. By ARIA role — the #1 recommended approach</span>
+page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Submit'</span> });
+page.getByRole(<span class="str">'heading'</span>, { name: <span class="str">'Welcome'</span>, level: <span class="str">1</span> });
+page.getByRole(<span class="str">'checkbox'</span>, { checked: <span class="kw">true</span> });
+
+<span class="cm">// 2. By label text (form fields)</span>
+page.getByLabel(<span class="str">'Email address'</span>);
+
+<span class="cm">// 3. By placeholder</span>
+page.getByPlaceholder(<span class="str">'Enter your email'</span>);
+
+<span class="cm">// 4. By visible text</span>
+page.getByText(<span class="str">'Order confirmed'</span>);
+page.getByText(<span class="fn">/order #\d+/i</span>);          <span class="cm">// regex match</span>
+
+<span class="cm">// 5. By alt text (images)</span>
+page.getByAltText(<span class="str">'Company logo'</span>);
+
+<span class="cm">// 6. By title attribute</span>
+page.getByTitle(<span class="str">'Close dialog'</span>);
+
+<span class="cm">// 7. By test id — best for elements with no accessible name</span>
+page.getByTestId(<span class="str">'checkout-total'</span>);       <span class="cm">// looks for data-testid="checkout-total"</span></pre>
+</div>
+
+<h3>CSS and XPath (use only as a fallback)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">low-level locators</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">page.locator(<span class="str">'.btn-primary'</span>);
+page.locator(<span class="str">'#login-form input[type="email"]'</span>);
+page.locator(<span class="str">'xpath=//button[contains(text(),"Submit")]'</span>);</pre>
+</div>
+<div class="warn"><b>Warning</b>Avoid XPath and deep CSS chains where possible — they break the moment a developer changes the DOM structure or a class name, and they say nothing about user-facing behaviour. Prefer role/label/text locators, and reserve <code class="inline">data-testid</code> for cases with no meaningful accessible role.</div>
+
+<h3>Chaining, filtering, and combining locators</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">chaining &amp; filtering</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Chain: narrow the search step by step</span>
+<span class="kw">const</span> productCard = page.locator(<span class="str">'.product-card'</span>).filter({ hasText: <span class="str">'Wireless Mouse'</span> });
+<span class="kw">await</span> productCard.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Add to cart'</span> }).click();
+
+<span class="cm">// filter() with a nested locator</span>
+<span class="kw">const</span> rowWithDelete = page.locator(<span class="str">'tr'</span>).filter({ has: page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Delete'</span> }) });
+
+<span class="cm">// .and() and .or()</span>
+<span class="kw">const</span> submitOrCancel = page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Submit'</span> })
+  .or(page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Cancel'</span> }));
+
+<span class="cm">// nth / first / last</span>
+<span class="kw">await</span> page.locator(<span class="str">'li.item'</span>).first().click();
+<span class="kw">await</span> page.locator(<span class="str">'li.item'</span>).nth(<span class="str">2</span>).click();
+<span class="kw">await</span> page.locator(<span class="str">'li.item'</span>).last().click();
+
+<span class="cm">// count how many elements match</span>
+<span class="kw">const</span> count = <span class="kw">await</span> page.locator(<span class="str">'li.item'</span>).count();</pre>
+</div>
+
+<h3>Locating inside iframes and shadow DOM</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">frames &amp; shadow dom</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// iframes: Playwright pierces frames automatically via frameLocator</span>
+<span class="kw">const</span> frame = page.frameLocator(<span class="str">'#payment-frame'</span>);
+<span class="kw">await</span> frame.getByLabel(<span class="str">'Card number'</span>).fill(<span class="str">'4242 4242 4242 4242'</span>);
+
+<span class="cm">// Shadow DOM: locators pierce open shadow roots automatically, no special syntax needed</span>
+<span class="kw">await</span> page.locator(<span class="str">'my-custom-element'</span>).getByText(<span class="str">'Confirm'</span>).click();</pre>
+</div>
+
+<h3>Locator vs ElementHandle</h3>
+<p>Older Playwright code sometimes used <code class="inline">page.$()</code> / <code class="inline">ElementHandle</code>. These are considered legacy — they grab a snapshot reference immediately, which can go stale. <b>Always prefer Locators</b> in new code; they are lazy and self-healing across retries.</p>
+
+<table>
+<tr><th>Locator method</th><th>What it returns</th></tr>
+<tr><td><code class="inline">page.locator(selector)</code></td><td>Generic CSS/XPath/text locator</td></tr>
+<tr><td><code class="inline">page.getByRole(role, opts)</code></td><td>Locator by accessibility role</td></tr>
+<tr><td><code class="inline">page.getByText(text)</code></td><td>Locator by rendered text content</td></tr>
+<tr><td><code class="inline">page.getByLabel(text)</code></td><td>Form control associated with a <code class="inline">&lt;label&gt;</code></td></tr>
+<tr><td><code class="inline">page.getByTestId(id)</code></td><td>Element with matching <code class="inline">data-testid</code></td></tr>
+<tr><td><code class="inline">locator.filter(opts)</code></td><td>Narrows an existing locator</td></tr>
+<tr><td><code class="inline">locator.locator(selector)</code></td><td>Finds a descendant inside the current locator</td></tr>
+</table>
+</section>
+
+<!-- ================= 10 ACTIONS ================= -->
+<section class="topic" id="actions">
+<h2><span class="idx">10</span> Actions</h2>
+<p>Once you have a Locator, you can act on it. Every action below is <code class="inline">async</code> and automatically retries until the element is actionable.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">common actions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Navigation</span>
+<span class="kw">await</span> page.goto(<span class="str">'https://example.com'</span>);
+<span class="kw">await</span> page.goBack();
+<span class="kw">await</span> page.reload();
+
+<span class="cm">// Clicking</span>
+<span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Submit'</span> }).click();
+<span class="kw">await</span> page.getByText(<span class="str">'Menu'</span>).dblclick();
+<span class="kw">await</span> page.getByRole(<span class="str">'button'</span>).click({ button: <span class="str">'right'</span> });      <span class="cm">// right-click</span>
+<span class="kw">await</span> page.getByRole(<span class="str">'button'</span>).click({ modifiers: [<span class="str">'Shift'</span>] });    <span class="cm">// shift+click</span>
+
+<span class="cm">// Typing text</span>
+<span class="kw">await</span> page.getByLabel(<span class="str">'Username'</span>).fill(<span class="str">'octocat'</span>);      <span class="cm">// instant, clears first</span>
+<span class="kw">await</span> page.getByLabel(<span class="str">'Search'</span>).pressSequentially(<span class="str">'hello'</span>, { delay: <span class="str">100</span> }); <span class="cm">// types key by key</span>
+<span class="kw">await</span> page.getByLabel(<span class="str">'Search'</span>).press(<span class="str">'Enter'</span>);
+
+<span class="cm">// Checkboxes / radios</span>
+<span class="kw">await</span> page.getByLabel(<span class="str">'Accept terms'</span>).check();
+<span class="kw">await</span> page.getByLabel(<span class="str">'Accept terms'</span>).uncheck();
+<span class="kw">await</span> page.getByLabel(<span class="str">'Standard shipping'</span>).setChecked(<span class="kw">true</span>);
+
+<span class="cm">// Select dropdown (native &lt;select&gt;)</span>
+<span class="kw">await</span> page.getByLabel(<span class="str">'Country'</span>).selectOption(<span class="str">'IN'</span>);
+<span class="kw">await</span> page.getByLabel(<span class="str">'Country'</span>).selectOption({ label: <span class="str">'India'</span> });
+<span class="kw">await</span> page.getByLabel(<span class="str">'Flavors'</span>).selectOption([<span class="str">'choco'</span>, <span class="str">'vanilla'</span>]); <span class="cm">// multi-select</span>
+
+<span class="cm">// Hover / drag-and-drop / focus</span>
+<span class="kw">await</span> page.getByText(<span class="str">'Settings'</span>).hover();
+<span class="kw">await</span> page.locator(<span class="str">'#source'</span>).dragTo(page.locator(<span class="str">'#target'</span>));
+<span class="kw">await</span> page.getByLabel(<span class="str">'Notes'</span>).focus();
+
+<span class="cm">// File upload</span>
+<span class="kw">await</span> page.getByLabel(<span class="str">'Upload resume'</span>).setInputFiles(<span class="str">'./files/resume.pdf'</span>);
+<span class="kw">await</span> page.getByLabel(<span class="str">'Gallery'</span>).setInputFiles([<span class="str">'a.png'</span>, <span class="str">'b.png'</span>]);
+<span class="kw">await</span> page.getByLabel(<span class="str">'Attachment'</span>).setInputFiles([]);   <span class="cm">// clear selection</span>
+
+<span class="cm">// Keyboard &amp; mouse (low-level, when a locator isn't the right tool)</span>
+<span class="kw">await</span> page.keyboard.press(<span class="str">'Control+A'</span>);
+<span class="kw">await</span> page.mouse.move(<span class="str">100</span>, <span class="str">200</span>);
+<span class="kw">await</span> page.mouse.down();</pre>
+</div>
+
+<h3>Forcing an action (escape hatch)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">force option</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Skips actionability checks — use sparingly, only when you deliberately</span>
+<span class="cm">// need to click something covered/hidden (rare, usually signals a real bug)</span>
+<span class="kw">await</span> page.getByRole(<span class="str">'button'</span>).click({ force: <span class="kw">true</span> });</pre>
+</div>
+</section>
+
+<!-- ================= 11 ASSERTIONS ================= -->
+<section class="topic" id="assertions">
+<h2><span class="idx">11</span> Assertions <span class="badge">web-first</span></h2>
+<p>Playwright's <code class="inline">expect()</code> provides <b>web-first assertions</b> — when checking a locator, they auto-retry until the condition is true or the timeout expires, instead of failing instantly. This alone eliminates most flaky tests.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">locator assertions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="cm">// Visibility &amp; state</span>
+<span class="kw">await</span> expect(page.getByText(<span class="str">'Success'</span>)).toBeVisible();
+<span class="kw">await</span> expect(page.getByText(<span class="str">'Loading…'</span>)).toBeHidden();
+<span class="kw">await</span> expect(page.getByRole(<span class="str">'button'</span>)).toBeEnabled();
+<span class="kw">await</span> expect(page.getByRole(<span class="str">'checkbox'</span>)).toBeChecked();
+<span class="kw">await</span> expect(page.getByLabel(<span class="str">'Email'</span>)).toBeFocused();
+<span class="kw">await</span> expect(page.getByRole(<span class="str">'button'</span>)).toBeDisabled();
+
+<span class="cm">// Text &amp; content</span>
+<span class="kw">await</span> expect(page.locator(<span class="str">'h1'</span>)).toHaveText(<span class="str">'Welcome back'</span>);
+<span class="kw">await</span> expect(page.locator(<span class="str">'.badge'</span>)).toContainText(<span class="str">'3 items'</span>);
+<span class="kw">await</span> expect(page.getByLabel(<span class="str">'Email'</span>)).toHaveValue(<span class="str">'user@example.com'</span>);
+<span class="kw">await</span> expect(page.locator(<span class="str">'ul li'</span>)).toHaveCount(<span class="str">5</span>);
+
+<span class="cm">// Attributes / CSS / class</span>
+<span class="kw">await</span> expect(page.getByRole(<span class="str">'link'</span>)).toHaveAttribute(<span class="str">'href'</span>, <span class="str">'/home'</span>);
+<span class="kw">await</span> expect(page.locator(<span class="str">'.tab'</span>)).toHaveClass(<span class="fn">/active/</span>);
+<span class="kw">await</span> expect(page.locator(<span class="str">'.box'</span>)).toHaveCSS(<span class="str">'display'</span>, <span class="str">'flex'</span>);
+
+<span class="cm">// Page-level assertions</span>
+<span class="kw">await</span> expect(page).toHaveTitle(<span class="fn">/Dashboard/</span>);
+<span class="kw">await</span> expect(page).toHaveURL(<span class="fn">/\/orders\/\d+/</span>);
+<span class="kw">await</span> expect(page).toHaveScreenshot(<span class="str">'dashboard.png'</span>);   <span class="cm">// visual comparison</span>
+
+<span class="cm">// Generic value assertions (non-retrying, like Jest)</span>
+expect(<span class="str">2</span> + <span class="str">2</span>).toBe(<span class="str">4</span>);
+expect([<span class="str">1</span>,<span class="str">2</span>,<span class="str">3</span>]).toContain(<span class="str">2</span>);
+expect(responseBody).toEqual({ status: <span class="str">'ok'</span> });
+
+<span class="cm">// Negation</span>
+<span class="kw">await</span> expect(page.getByText(<span class="str">'Error'</span>)).not.toBeVisible();
+
+<span class="cm">// Soft assertions — record failure but keep running the test</span>
+expect.soft(page.locator(<span class="str">'.title'</span>)).toHaveText(<span class="str">'Home'</span>);</pre>
+</div>
+
+<h3>Sample failing assertion output</h3>
+<div class="output-block"><div class="output-head">console output on failure</div><pre class="output"><span class="fail">✘</span>  1 [chromium] › cart.spec.ts:14:3 › shows updated cart total (5.1s)
+
+  Error: expect(locator).toHaveText(expected)
+
+  Locator:  getByTestId('cart-total')
+  Expected: "$45.00"
+  Received: "$40.00"
+  Call log:
+    - expect.toHaveText with timeout 5000ms
+    - waiting for getByTestId('cart-total')
+    - locator resolved to &lt;span data-testid="cart-total"&gt;$40.00&lt;/span&gt;
+    - unexpected value "$40.00"
+    - retrying every 100ms  (× 12)
+
+  <span class="fail">1 failed</span>
+    [chromium] › cart.spec.ts:14:3 › shows updated cart total</pre></div>
+<p>Notice the "Call log" — this is exactly why web-first assertions matter: Playwright shows you it kept retrying for the full timeout before giving up, ruling out simple timing issues as the cause.</p>
+</section>
+
+<!-- ================= 12 AUTOWAIT ================= -->
+<section class="topic" id="autowait">
+<h2><span class="idx">12</span> Auto-Waiting Explained</h2>
+<p>Before performing most actions, Playwright automatically waits for a series of <b>actionability checks</b> to pass on the target element. This is the single biggest reason Playwright tests are less flaky than Selenium tests.</p>
+
+<h3>Actionability checks performed before an action</h3>
+<table>
+<tr><th>Check</th><th>Meaning</th></tr>
+<tr><td>Attached</td><td>Element is present in the DOM</td></tr>
+<tr><td>Visible</td><td>Has non-empty bounding box and no <code class="inline">visibility:hidden</code></td></tr>
+<tr><td>Stable</td><td>Not animating / not mid-transition (two consecutive frames at same position)</td></tr>
+<tr><td>Enabled</td><td>Not <code class="inline">disabled</code></td></tr>
+<tr><td>Editable</td><td>(for <code class="inline">fill</code>) not <code class="inline">readonly</code></td></tr>
+<tr><td>Receives events</td><td>Not obscured by another element at that point</td></tr>
+</table>
+
+<div class="note"><b>Note</b>These checks apply automatically to <code class="inline">click()</code>, <code class="inline">fill()</code>, <code class="inline">check()</code>, etc. There is no built-in "wait for element" step needed in normal code — write actions naturally and Playwright waits under the hood.</div>
+
+<h3>Explicit waits (when you truly need them)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">explicit waiting APIs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Wait for a specific state</span>
+<span class="kw">await</span> page.getByText(<span class="str">'Loaded'</span>).waitFor({ state: <span class="str">'visible'</span> });
+<span class="kw">await</span> page.getByText(<span class="str">'Spinner'</span>).waitFor({ state: <span class="str">'hidden'</span> });
+
+<span class="cm">// Wait for navigation / network</span>
+<span class="kw">await</span> page.waitForURL(<span class="fn">/\/success/</span>);
+<span class="kw">await</span> page.waitForLoadState(<span class="str">'networkidle'</span>);
+<span class="kw">await</span> page.waitForResponse(<span class="fn">resp => resp.url().includes('/api/orders') &amp;&amp; resp.status() === 200</span>);
+<span class="kw">await</span> page.waitForRequest(<span class="str">'**/api/save'</span>);
+
+<span class="cm">// Wait for a custom condition (JS runs in the page)</span>
+<span class="kw">await</span> page.waitForFunction(() => document.querySelectorAll(<span class="str">'.row'</span>).length > <span class="str">10</span>);</pre>
+</div>
+<div class="warn"><b>Anti-pattern</b>Never use <code class="inline">page.waitForTimeout(3000)</code> (a hard sleep) as a fix for flakiness in real test suites — it slows the whole run and still isn't reliable. Reach for <code class="inline">waitFor</code>, web-first <code class="inline">expect</code>, or <code class="inline">waitForResponse</code> instead, which wait exactly as long as needed and no longer.</div>
+</section>
+
+<!-- ================= 13 FIXTURES ================= -->
+<section class="topic" id="fixtures">
+<h2><span class="idx">13</span> Fixtures</h2>
+<p><b>Fixtures</b> are Playwright Test's dependency-injection system. Built-in ones like <code class="inline">page</code>, <code class="inline">context</code>, and <code class="inline">browser</code> are set up before your test and torn down after — automatically, and only if your test actually uses them.</p>
+
+<h3>Built-in fixtures</h3>
+<table>
+<tr><th>Fixture</th><th>Scope</th><th>Description</th></tr>
+<tr><td><code class="inline">page</code></td><td>test</td><td>A fresh Page in a fresh, isolated BrowserContext</td></tr>
+<tr><td><code class="inline">context</code></td><td>test</td><td>The BrowserContext that owns <code class="inline">page</code></td></tr>
+<tr><td><code class="inline">browser</code></td><td>worker</td><td>Shared browser instance for the whole worker process</td></tr>
+<tr><td><code class="inline">browserName</code></td><td>worker</td><td>String: <code class="inline">'chromium' | 'firefox' | 'webkit'</code></td></tr>
+<tr><td><code class="inline">request</code></td><td>test</td><td>An <code class="inline">APIRequestContext</code> for pure HTTP calls</td></tr>
+</table>
+
+<h3>Creating a custom fixture</h3>
+<p>Custom fixtures let you inject Page Objects, logged-in sessions, or test data directly into your test's parameter list — no manual setup code repeated in every file.</p>
+<div class="code-block">
+<div class="code-head"><span class="fname">fixtures/base.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test <span class="kw">as</span> base, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+<span class="kw">import</span> { LoginPage } <span class="kw">from</span> <span class="str">'../pages/LoginPage'</span>;
+
+<span class="cm">// Describe the shape of the extra fixtures we're adding</span>
+<span class="kw">type</span> MyFixtures = {
+  loginPage: LoginPage;
+  authenticatedPage: <span class="kw">import</span>(<span class="str">'@playwright/test'</span>).Page;
+};
+
+<span class="kw">export const</span> test = base.extend&lt;MyFixtures&gt;({
+
+  <span class="cm">// Simple fixture: instantiate a Page Object</span>
+  loginPage: <span class="kw">async</span> ({ page }, use) => {
+    <span class="kw">const</span> loginPage = <span class="kw">new</span> LoginPage(page);
+    <span class="kw">await use</span>(loginPage);           <span class="cm">// hand control to the test</span>
+    <span class="cm">// (any code after `use` runs as teardown)</span>
+  },
+
+  <span class="cm">// Fixture that performs setup work before the test body runs</span>
+  authenticatedPage: <span class="kw">async</span> ({ page }, use) => {
+    <span class="kw">await</span> page.goto(<span class="str">'/login'</span>);
+    <span class="kw">await</span> page.getByLabel(<span class="str">'Email'</span>).fill(<span class="str">'user@example.com'</span>);
+    <span class="kw">await</span> page.getByLabel(<span class="str">'Password'</span>).fill(<span class="str">'CorrectPass1!'</span>);
+    <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Sign in'</span> }).click();
+    <span class="kw">await</span> page.waitForURL(<span class="str">'/dashboard'</span>);
+
+    <span class="kw">await use</span>(page);                <span class="cm">// test receives the already-authenticated page</span>
+  },
+});
+
+<span class="kw">export</span> { expect };</pre>
+</div>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/dashboard.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'../fixtures/base'</span>;
+
+test(<span class="str">'shows welcome banner after login'</span>, <span class="kw">async</span> ({ authenticatedPage }) => {
+  <span class="cm">// no login boilerplate needed here — the fixture already did it!</span>
+  <span class="kw">await</span> expect(authenticatedPage.getByText(<span class="str">'Welcome back'</span>)).toBeVisible();
+});</pre>
+</div>
+
+<div class="tip"><b>Tip</b>Fixtures can depend on other fixtures, be scoped per-test or per-worker (<code class="inline">{ scope: 'worker' }</code>), and can be <code class="inline">auto: true</code> to run even if a test doesn't explicitly request them (useful for e.g. automatically collecting console errors on every test).</div>
+</section>
+
+<!-- ================= 14 POM ================= -->
+<section class="topic" id="pom">
+<h2><span class="idx">14</span> Page Object Model (POM)</h2>
+<p>The <b>Page Object Model</b> is a design pattern that wraps each page (or major component) of your app in a TypeScript class. Locators and reusable actions live inside the class; your spec files call clean, readable methods instead of repeating raw selectors everywhere.</p>
+
+<h3>Why use it?</h3>
+<ul>
+<li>Selectors live in <b>one place</b> — if the UI changes, you fix one file instead of dozens of tests.</li>
+<li>Tests read like <b>plain English</b>: <code class="inline">loginPage.loginAs(user)</code> instead of five raw locator calls.</li>
+<li>Encourages reuse across many spec files.</li>
+</ul>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">pages/LoginPage.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { <span class="kw">type</span> Page, <span class="kw">type</span> Locator, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="kw">export class</span> LoginPage {
+  <span class="kw">readonly</span> page: Page;
+  <span class="kw">readonly</span> emailInput: Locator;
+  <span class="kw">readonly</span> passwordInput: Locator;
+  <span class="kw">readonly</span> signInButton: Locator;
+  <span class="kw">readonly</span> errorMessage: Locator;
+
+  <span class="fn">constructor</span>(page: Page) {
+    <span class="kw">this</span>.page = page;
+    <span class="kw">this</span>.emailInput = page.getByLabel(<span class="str">'Email'</span>);
+    <span class="kw">this</span>.passwordInput = page.getByLabel(<span class="str">'Password'</span>);
+    <span class="kw">this</span>.signInButton = page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Sign in'</span> });
+    <span class="kw">this</span>.errorMessage = page.getByRole(<span class="str">'alert'</span>);
+  }
+
+  <span class="kw">async</span> goto() {
+    <span class="kw">await this</span>.page.goto(<span class="str">'/login'</span>);
+  }
+
+  <span class="kw">async</span> loginAs(email: <span class="kw">string</span>, password: <span class="kw">string</span>) {
+    <span class="kw">await this</span>.emailInput.fill(email);
+    <span class="kw">await this</span>.passwordInput.fill(password);
+    <span class="kw">await this</span>.signInButton.click();
+  }
+
+  <span class="kw">async</span> expectErrorMessage(message: <span class="kw">string</span>) {
+    <span class="kw">await</span> expect(<span class="kw">this</span>.errorMessage).toHaveText(message);
+  }
+}</pre>
+</div>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/login.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+<span class="kw">import</span> { LoginPage } <span class="kw">from</span> <span class="str">'../pages/LoginPage'</span>;
+
+test(<span class="str">'invalid login shows an error'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">const</span> loginPage = <span class="kw">new</span> LoginPage(page);
+  <span class="kw">await</span> loginPage.goto();
+  <span class="kw">await</span> loginPage.loginAs(<span class="str">'wrong@user.com'</span>, <span class="str">'badpass'</span>);
+  <span class="kw">await</span> loginPage.expectErrorMessage(<span class="str">'Invalid email or password'</span>);
+});</pre>
+</div>
+
+<div class="tip"><b>Tip</b>Combine POM with custom fixtures (Chapter 13) so every spec file receives a ready-to-use <code class="inline">loginPage</code>, <code class="inline">dashboardPage</code>, etc. without instantiating them manually each time.</div>
+</section>
+
+<!-- ================= 15 ELEMENTS ================= -->
+<section class="topic" id="elements">
+<h2><span class="idx">15</span> Handling Common UI Elements</h2>
+
+<h3>Dialogs (alert / confirm / prompt)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">native dialogs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Register the handler BEFORE the action that triggers the dialog</span>
+page.on(<span class="str">'dialog'</span>, <span class="kw">async</span> dialog => {
+  console.log(dialog.message());   <span class="cm">// e.g. "Are you sure you want to delete?"</span>
+  <span class="kw">await</span> dialog.accept();          <span class="cm">// or dialog.dismiss()</span>
+});
+<span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Delete account'</span> }).click();</pre>
+</div>
+
+<h3>New tabs / popups</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">handling popups</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">const</span> [popup] = <span class="kw">await</span> Promise.all([
+  page.waitForEvent(<span class="str">'popup'</span>),
+  page.getByRole(<span class="str">'link'</span>, { name: <span class="str">'Open in new tab'</span> }).click(),
+]);
+<span class="kw">await</span> popup.waitForLoadState();
+<span class="kw">await</span> expect(popup).toHaveTitle(<span class="fn">/Documentation/</span>);</pre>
+</div>
+
+<h3>File download</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">downloads</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">const</span> [download] = <span class="kw">await</span> Promise.all([
+  page.waitForEvent(<span class="str">'download'</span>),
+  page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Download invoice'</span> }).click(),
+]);
+console.log(download.suggestedFilename());   <span class="cm">// "invoice-2026.pdf"</span>
+<span class="kw">await</span> download.saveAs(<span class="fn">`./downloads/${download.suggestedFilename()}`</span>);</pre>
+</div>
+
+<h3>Custom (non-native) dropdowns</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">custom dropdown widgets</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Many UI kits (MUI, Ant Design) don't use &lt;select&gt; — treat as click + list</span>
+<span class="kw">await</span> page.getByRole(<span class="str">'combobox'</span>, { name: <span class="str">'Country'</span> }).click();
+<span class="kw">await</span> page.getByRole(<span class="str">'option'</span>, { name: <span class="str">'India'</span> }).click();</pre>
+</div>
+
+<h3>Tables</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">working with tables</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">const</span> row = page.getByRole(<span class="str">'row'</span>, { name: <span class="fn">/John Doe/</span> });
+<span class="kw">await</span> expect(row.getByRole(<span class="str">'cell'</span>, { name: <span class="str">'Active'</span> })).toBeVisible();
+
+<span class="cm">// Read all cell texts from a column</span>
+<span class="kw">const</span> names = <span class="kw">await</span> page.getByRole(<span class="str">'row'</span>).locator(<span class="str">'td:nth-child(1)'</span>).allTextContents();</pre>
+</div>
+
+<h3>Multiple elements at once</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">bulk reads</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">const</span> titles = <span class="kw">await</span> page.getByRole(<span class="str">'heading'</span>).allTextContents();
+<span class="kw">const</span> allButtons = <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>).all();
+<span class="kw">for</span> (<span class="kw">const</span> btn <span class="kw">of</span> allButtons) {
+  console.log(<span class="kw">await</span> btn.textContent());
+}</pre>
+</div>
+
+<h3>Keyboard shortcuts &amp; accessibility</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">keyboard &amp; a11y</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">await</span> page.keyboard.press(<span class="str">'Tab'</span>);
+<span class="kw">await</span> page.keyboard.press(<span class="str">'Escape'</span>);
+<span class="kw">await</span> page.getByRole(<span class="str">'textbox'</span>).press(<span class="str">'Control+Shift+ArrowLeft'</span>);</pre>
+</div>
+</section>
+
+<!-- ================= 16 NETWORK ================= -->
+<section class="topic" id="network">
+<h2><span class="idx">16</span> Network Interception &amp; Mocking</h2>
+<p>Playwright can intercept, inspect, modify, or mock any network request the page makes — invaluable for testing loading/error states without needing the real backend to cooperate.</p>
+
+<h3>Mocking an API response</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">route mocking</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'shows empty state when no orders'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.route(<span class="str">'**/api/orders'</span>, <span class="kw">async</span> route => {
+    <span class="kw">await</span> route.fulfill({
+      status: <span class="str">200</span>,
+      contentType: <span class="str">'application/json'</span>,
+      body: JSON.stringify({ orders: [] }),
+    });
+  });
+
+  <span class="kw">await</span> page.goto(<span class="str">'/orders'</span>);
+  <span class="kw">await</span> expect(page.getByText(<span class="str">'No orders yet'</span>)).toBeVisible();
+});</pre>
+</div>
+
+<h3>Simulating a server error</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">error simulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">await</span> page.route(<span class="str">'**/api/orders'</span>, route =>
+  route.fulfill({ status: <span class="str">500</span>, body: <span class="str">'Internal Server Error'</span> })
+);
+<span class="kw">await</span> page.goto(<span class="str">'/orders'</span>);
+<span class="kw">await</span> expect(page.getByText(<span class="str">'Something went wrong'</span>)).toBeVisible();</pre>
+</div>
+
+<h3>Modifying a real response, or continuing it</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">modify / passthrough</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// Let the request go to the real network, then edit the JSON on the way back</span>
+<span class="kw">await</span> page.route(<span class="str">'**/api/user/profile'</span>, <span class="kw">async</span> route => {
+  <span class="kw">const</span> response = <span class="kw">await</span> route.fetch();
+  <span class="kw">const</span> json = <span class="kw">await</span> response.json();
+  json.plan = <span class="str">'enterprise'</span>;
+  <span class="kw">await</span> route.fulfill({ response, json });
+});
+
+<span class="cm">// Abort unwanted requests (e.g. block analytics/ads for faster, quieter tests)</span>
+<span class="kw">await</span> page.route(<span class="fn">/analytics|doubleclick/</span>, route => route.abort());
+
+<span class="cm">// Pass through unmodified</span>
+<span class="kw">await</span> page.route(<span class="str">'**/*.png'</span>, route => route.continue());</pre>
+</div>
+
+<h3>Observing requests without modifying them</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">listening only</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">page.on(<span class="str">'request'</span>, req => console.log(<span class="fn">`&gt;&gt; ${req.method()} ${req.url()}`</span>));
+page.on(<span class="str">'response'</span>, res => console.log(<span class="fn">`&lt;&lt; ${res.status()} ${res.url()}`</span>));
+
+<span class="kw">const</span> [response] = <span class="kw">await</span> Promise.all([
+  page.waitForResponse(<span class="str">'**/api/checkout'</span>),
+  page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Pay'</span> }).click(),
+]);
+expect(response.status()).toBe(<span class="str">200</span>);</pre>
+</div>
+</section>
+
+<!-- ================= 17 API TESTING ================= -->
+<section class="topic" id="api-testing">
+<h2><span class="idx">17</span> API Testing</h2>
+<p>Playwright includes a built-in HTTP client — you can write pure API tests with no browser at all, or mix API calls into a UI test (e.g. seed data via API, then verify it in the UI).</p>
+
+<h3>Pure API test</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/api/users.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+test.describe(<span class="str">'Users API'</span>, () => {
+
+  test(<span class="str">'GET /api/users returns a list'</span>, <span class="kw">async</span> ({ request }) => {
+    <span class="kw">const</span> response = <span class="kw">await</span> request.get(<span class="str">'https://api.example.com/users'</span>);
+    expect(response.ok()).toBeTruthy();
+    expect(response.status()).toBe(<span class="str">200</span>);
+
+    <span class="kw">const</span> body = <span class="kw">await</span> response.json();
+    expect(Array.isArray(body.users)).toBeTruthy();
+    expect(body.users.length).toBeGreaterThan(<span class="str">0</span>);
+  });
+
+  test(<span class="str">'POST /api/users creates a user'</span>, <span class="kw">async</span> ({ request }) => {
+    <span class="kw">const</span> response = <span class="kw">await</span> request.post(<span class="str">'https://api.example.com/users'</span>, {
+      data: { name: <span class="str">'Ada Lovelace'</span>, email: <span class="str">'ada@example.com'</span> },
+      headers: { Authorization: <span class="fn">`Bearer ${process.env.API_TOKEN}`</span> },
+    });
+    expect(response.status()).toBe(<span class="str">201</span>);
+    <span class="kw">const</span> created = <span class="kw">await</span> response.json();
+    expect(created).toMatchObject({ name: <span class="str">'Ada Lovelace'</span> });
+  });
+
+  test(<span class="str">'DELETE removes a user'</span>, <span class="kw">async</span> ({ request }) => {
+    <span class="kw">const</span> response = <span class="kw">await</span> request.delete(<span class="str">'https://api.example.com/users/42'</span>);
+    expect(response.status()).toBe(<span class="str">204</span>);
+  });
+});</pre>
+</div>
+<div class="output-block"><div class="output-head">console output</div><pre class="output">Running 3 tests using 3 workers
+  <span class="pass">✓</span>  GET /api/users returns a list (140ms)
+  <span class="pass">✓</span>  POST /api/users creates a user (98ms)
+  <span class="pass">✓</span>  DELETE removes a user (76ms)
+
+  <span class="pass">3 passed</span> (0.4s)</pre></div>
+
+<h3>Mixing API setup with a UI test</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">hybrid API + UI</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'newly created order appears in the UI'</span>, <span class="kw">async</span> ({ page, request }) => {
+  <span class="cm">// 1. Seed data fast, via API — skip slow UI steps</span>
+  <span class="kw">const</span> res = <span class="kw">await</span> request.post(<span class="str">'/api/orders'</span>, { data: { item: <span class="str">'Keyboard'</span>, qty: <span class="str">1</span> } });
+  <span class="kw">const</span> { id } = <span class="kw">await</span> res.json();
+
+  <span class="cm">// 2. Verify it shows up through the real UI</span>
+  <span class="kw">await</span> page.goto(<span class="str">'/orders'</span>);
+  <span class="kw">await</span> expect(page.getByTestId(<span class="fn">`order-${id}`</span>)).toContainText(<span class="str">'Keyboard'</span>);
+});</pre>
+</div>
+
+<h3>A reusable, pre-configured API context</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">playwright.config.ts (API section)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">use: {
+  baseURL: <span class="str">'https://api.example.com'</span>,
+  extraHTTPHeaders: {
+    Accept: <span class="str">'application/json'</span>,
+    Authorization: <span class="fn">`Bearer ${process.env.API_TOKEN}`</span>,
+  },
+},</pre>
+</div>
+</section>
+
+<!-- ================= 18 VISUAL ================= -->
+<section class="topic" id="visual">
+<h2><span class="idx">18</span> Screenshots &amp; Visual Regression Testing</h2>
+
+<h3>Taking screenshots</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">basic screenshots</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">await</span> page.screenshot({ path: <span class="str">'screenshots/home.png'</span> });
+<span class="kw">await</span> page.screenshot({ path: <span class="str">'screenshots/home-full.png'</span>, fullPage: <span class="kw">true</span> });
+<span class="kw">await</span> page.getByRole(<span class="str">'dialog'</span>).screenshot({ path: <span class="str">'screenshots/modal.png'</span> }); <span class="cm">// element only</span></pre>
+</div>
+
+<h3>Visual regression assertions</h3>
+<p><code class="inline">toHaveScreenshot()</code> compares a screenshot against a stored "golden" baseline image, pixel by pixel, failing if the difference exceeds a threshold.</p>
+<div class="code-block">
+<div class="code-head"><span class="fname">visual comparison</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'homepage visual snapshot'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/'</span>);
+  <span class="kw">await</span> expect(page).toHaveScreenshot(<span class="str">'homepage.png'</span>, {
+    maxDiffPixelRatio: <span class="str">0.02</span>,   <span class="cm">// allow up to 2% pixel difference</span>
+    fullPage: <span class="kw">true</span>,
+  });
+});</pre>
+</div>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal — first run generates baseline</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test --update-snapshots</pre>
+</div>
+<div class="output-block"><div class="output-head">console output</div><pre class="output">  <span class="info">i</span>  1 snapshot written: homepage-chromium-linux.png
+  <span class="pass">1 passed</span> (1.9s)</pre></div>
+<p>On future runs, Playwright renders the page again and diffs it against that stored PNG. A failing visual test produces three images in the report: expected, actual, and a highlighted diff.</p>
+
+<h3>Masking dynamic content</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">masking</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">await</span> expect(page).toHaveScreenshot({
+  mask: [page.getByTestId(<span class="str">'live-clock'</span>), page.locator(<span class="str">'.ad-banner'</span>)],
+});</pre>
+</div>
+</section>
+
+<!-- ================= 19 DEBUGGING ================= -->
+<section class="topic" id="debugging">
+<h2><span class="idx">19</span> Debugging &amp; Tracing</h2>
+
+<h3>UI Mode (the fastest way to develop tests)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test --ui</pre>
+</div>
+<p>Opens a dedicated app showing every test, a timeline of every action with a DOM snapshot, the console, network requests, and lets you time-travel through a test run step by step.</p>
+
+<h3>Playwright Inspector</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test --debug
+<span class="cm"># or pause from inside a test:</span></pre>
+</div>
+<div class="code-block">
+<div class="code-head"><span class="fname">page.pause() in code</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'debug this step'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/checkout'</span>);
+  <span class="kw">await</span> page.pause();   <span class="cm">// execution stops here; Inspector opens</span>
+  <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Pay'</span> }).click();
+});</pre>
+</div>
+
+<h3>Trace Viewer</h3>
+<p>A trace is a complete, replayable recording of a test run: every action, DOM snapshot, network request, console log and screenshot, viewable in a timeline UI.</p>
+<div class="code-block">
+<div class="code-head"><span class="fname">record and view a trace</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// playwright.config.ts</span>
+use: { trace: <span class="str">'on-first-retry'</span> },  <span class="cm">// or 'on', 'retain-on-failure'</span>
+
+<span class="cm">// then, after a run:</span>
+npx playwright show-trace trace.zip</pre>
+</div>
+<div class="output-block"><div class="output-head">what you get in the trace viewer</div><pre class="output"><span class="info">Timeline</span>   — every action as a scrubbable strip with before/after snapshots
+<span class="info">Actions</span>   — full list of steps with duration, parameters, and errors
+<span class="info">Network</span>   — every request/response, headers, and payloads
+<span class="info">Console</span>   — page console.log / warnings / errors
+<span class="info">Source</span>    — the exact line of test code executing at that moment</pre></div>
+
+<h3>VS Code extension</h3>
+<p>The official <b>Playwright Test for VSCode</b> extension adds a green "run" arrow next to every test, inline pass/fail markers, a "pick locator" tool, and lets you set breakpoints directly in <code class="inline">.spec.ts</code> files.</p>
+
+<h3>Console &amp; page errors</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">capturing page console/errors</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">page.on(<span class="str">'console'</span>, msg => console.log(<span class="fn">`PAGE LOG: ${msg.text()}`</span>));
+page.on(<span class="str">'pageerror'</span>, err => console.log(<span class="fn">`PAGE ERROR: ${err.message}`</span>));</pre>
+</div>
+</section>
+
+<!-- ================= 20 PROJECTS ================= -->
+<section class="topic" id="projects">
+<h2><span class="idx">20</span> Browsers, Devices &amp; Projects</h2>
+<p>A <b>project</b> in <code class="inline">playwright.config.ts</code> is a named configuration — usually a browser or device — that the entire test suite runs against. Defining multiple projects gives you a full cross-browser/cross-device matrix for free.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">playwright.config.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">projects: [
+  { name: <span class="str">'chromium'</span>, use: { ...devices[<span class="str">'Desktop Chrome'</span>] } },
+  { name: <span class="str">'firefox'</span>,  use: { ...devices[<span class="str">'Desktop Firefox'</span>] } },
+  { name: <span class="str">'webkit'</span>,   use: { ...devices[<span class="str">'Desktop Safari'</span>] } },
+  { name: <span class="str">'Mobile Safari'</span>, use: { ...devices[<span class="str">'iPhone 14'</span>] } },
+  { name: <span class="str">'Mobile Chrome'</span>, use: { ...devices[<span class="str">'Pixel 7'</span>] } },
+  {
+    name: <span class="str">'api'</span>,
+    testDir: <span class="str">'./tests/api'</span>,
+    use: { baseURL: <span class="str">'https://api.example.com'</span> },
+  },
+],</pre>
+</div>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test --project=chromium
+npx playwright test --project="Mobile Safari"</pre>
+</div>
+
+<h3>Manual device / geolocation / permission emulation</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">emulation in a test</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test.use({
+  geolocation: { longitude: <span class="str">77.5946</span>, latitude: <span class="str">12.9716</span> },
+  permissions: [<span class="str">'geolocation'</span>],
+  locale: <span class="str">'en-IN'</span>,
+  timezoneId: <span class="str">'Asia/Kolkata'</span>,
+  colorScheme: <span class="str">'dark'</span>,
+});
+
+test(<span class="str">'shows nearby stores using geolocation'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/stores'</span>);
+  <span class="kw">await</span> expect(page.getByText(<span class="str">'Bengaluru'</span>)).toBeVisible();
+});</pre>
+</div>
+</section>
+
+<!-- ================= 21 AUTH ================= -->
+<section class="topic" id="auth">
+<h2><span class="idx">21</span> Authentication &amp; Storage State</h2>
+<p>Logging in through the UI for every single test is slow. Playwright lets you authenticate <b>once</b>, save the resulting cookies/localStorage as a JSON file, and reuse it instantly across every test — a technique officially recommended for speeding up suites.</p>
+
+<h3>Step 1 — a setup project that logs in once</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/auth.setup.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test <span class="kw">as</span> setup, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="kw">const</span> authFile = <span class="str">'playwright/.auth/user.json'</span>;
+
+setup(<span class="str">'authenticate'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/login'</span>);
+  <span class="kw">await</span> page.getByLabel(<span class="str">'Email'</span>).fill(<span class="str">'user@example.com'</span>);
+  <span class="kw">await</span> page.getByLabel(<span class="str">'Password'</span>).fill(<span class="str">'CorrectPass1!'</span>);
+  <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Sign in'</span> }).click();
+  <span class="kw">await</span> page.waitForURL(<span class="str">'/dashboard'</span>);
+
+  <span class="kw">await</span> page.context().storageState({ path: authFile });
+});</pre>
+</div>
+
+<h3>Step 2 — wire it up in the config</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">playwright.config.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">projects: [
+  { name: <span class="str">'setup'</span>, testMatch: <span class="fn">/.*\.setup\.ts/</span> },
+  {
+    name: <span class="str">'chromium'</span>,
+    use: { ...devices[<span class="str">'Desktop Chrome'</span>], storageState: <span class="str">'playwright/.auth/user.json'</span> },
+    dependencies: [<span class="str">'setup'</span>],   <span class="cm">// runs 'setup' project first</span>
+  },
+],</pre>
+</div>
+
+<h3>Step 3 — write tests as if already logged in</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/dashboard.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'dashboard shows account summary'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/dashboard'</span>);   <span class="cm">// already authenticated — no login steps!</span>
+  <span class="kw">await</span> expect(page.getByText(<span class="str">'Account summary'</span>)).toBeVisible();
+});</pre>
+</div>
+
+<h3>Multiple roles (admin vs regular user)</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">per-role storage states</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test.describe(<span class="str">'admin area'</span>, () => {
+  test.use({ storageState: <span class="str">'playwright/.auth/admin.json'</span> });
+
+  test(<span class="str">'can view all users'</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.goto(<span class="str">'/admin/users'</span>);
+    <span class="kw">await</span> expect(page.getByRole(<span class="str">'table'</span>)).toBeVisible();
+  });
+});</pre>
+</div>
+</section>
+
+<!-- ================= 22 PARALLEL ================= -->
+<section class="topic" id="parallel">
+<h2><span class="idx">22</span> Parallelism, Retries &amp; Tags</h2>
+
+<h3>Parallel execution</h3>
+<p>By default each spec <em>file</em> runs in its own worker process, in parallel. With <code class="inline">fullyParallel: true</code>, individual <em>tests</em> within a file also run concurrently.</p>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test --workers=4
+npx playwright test --shard=1/3   <span class="cm"># split across 3 CI machines, this is shard 1</span></pre>
+</div>
+
+<h3>Retries</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">playwright.config.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">retries: process.env.CI ? <span class="str">2</span> : <span class="str">0</span>,</pre>
+</div>
+<div class="output-block"><div class="output-head">console output — a flaky test recovering on retry</div><pre class="output">  <span class="fail">✘</span>  1 [chromium] › flow.spec.ts:8:3 › submits form (attempt #1) (2.1s)
+  <span class="pass">✓</span>  1 [chromium] › flow.spec.ts:8:3 › submits form (retry #1) (1.9s)
+
+  <span class="pass">1 passed</span>  (1 flaky)</pre></div>
+
+<h3>Tags — running subsets of tests</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">tagging tests</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'checkout works @smoke @regression'</span>, <span class="kw">async</span> ({ page }) => { <span class="cm">/* ... */</span> });
+
+<span class="cm">// or with the tag option (Playwright 1.42+)</span>
+test(<span class="str">'checkout works'</span>, { tag: [<span class="str">'@smoke'</span>, <span class="str">'@regression'</span>] }, <span class="kw">async</span> ({ page }) => { <span class="cm">/* ... */</span> });</pre>
+</div>
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright test --grep @smoke
+npx playwright test --grep-invert @slow</pre>
+</div>
+
+<h3>Test annotations</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">annotations</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">test(<span class="str">'known issue on Safari'</span>, <span class="kw">async</span> ({ page, browserName }) => {
+  test.skip(browserName === <span class="str">'webkit'</span>, <span class="str">'Bug tracked in JIRA-1234'</span>);
+  <span class="cm">// ...</span>
+});</pre>
+</div>
+</section>
+
+<!-- ================= 23 REPORTERS ================= -->
+<section class="topic" id="reporters">
+<h2><span class="idx">23</span> Reporters</h2>
+<p>Reporters control how results are printed/exported. You can use one or several at once.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">playwright.config.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">reporter: [
+  [<span class="str">'list'</span>],                                   <span class="cm">// live terminal output</span>
+  [<span class="str">'html'</span>, { open: <span class="str">'never'</span> }],                  <span class="cm">// interactive HTML report</span>
+  [<span class="str">'junit'</span>, { outputFile: <span class="str">'results.xml'</span> }],   <span class="cm">// for CI dashboards (Jenkins etc.)</span>
+  [<span class="str">'json'</span>, { outputFile: <span class="str">'results.json'</span> }],
+],</pre>
+</div>
+
+<table>
+<tr><th>Reporter</th><th>Use case</th></tr>
+<tr><td><code class="inline">list</code></td><td>Default — one line per test as it runs</td></tr>
+<tr><td><code class="inline">dot</code></td><td>Compact, good for large CI logs</td></tr>
+<tr><td><code class="inline">html</code></td><td>Rich browsable report with traces/screenshots embedded</td></tr>
+<tr><td><code class="inline">junit</code></td><td>XML format most CI systems understand natively</td></tr>
+<tr><td><code class="inline">github</code></td><td>Annotates failures directly on GitHub PR diffs</td></tr>
+</table>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">npx playwright show-report</pre>
+</div>
+</section>
+
+<!-- ================= 24 CICD ================= -->
+<section class="topic" id="cicd">
+<h2><span class="idx">24</span> CI/CD Integration</h2>
+<p>The scaffolding tool generates a working GitHub Actions workflow automatically. Here's an annotated version:</p>
+
+<div class="code-block">
+<div class="code-head"><span class="fname">.github/workflows/playwright.yml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">name</span>: Playwright Tests
+<span class="kw">on</span>:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+<span class="kw">jobs</span>:
+  test:
+    timeout-minutes: <span class="str">60</span>
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: <span class="str">'20'</span> }
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        <span class="kw">if</span>: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: <span class="str">30</span></pre>
+</div>
+
+<h3>Sharding across CI machines</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">.github/workflows/playwright.yml (sharded)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">strategy:
+  matrix:
+    shardIndex: [<span class="str">1</span>, <span class="str">2</span>, <span class="str">3</span>, <span class="str">4</span>]
+    shardTotal: [<span class="str">4</span>]
+steps:
+  <span class="cm"># ...checkout / install steps...</span>
+  - run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}</pre>
+</div>
+<p>This splits your full test suite across 4 parallel CI machines, dramatically cutting wall-clock time for large suites. A separate "merge reports" job then combines the 4 partial HTML reports into one.</p>
+
+<h3>Docker</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">Dockerfile</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">FROM</span> mcr.microsoft.com/playwright:v1.48.0-jammy
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+CMD [<span class="str">"npx"</span>, <span class="str">"playwright"</span>, <span class="str">"test"</span>]</pre>
+</div>
+<p>Microsoft publishes an official image with all browsers and OS dependencies pre-installed — no <code class="inline">--with-deps</code> step needed.</p>
+</section>
+
+<!-- ================= 25 BEST PRACTICES ================= -->
+<section class="topic" id="best-practices">
+<h2><span class="idx">25</span> Best Practices</h2>
+
+<div class="grid-cards">
+<div class="card"><h4>Prefer user-facing locators</h4><p>Use <code>getByRole</code>/<code>getByLabel</code>/<code>getByText</code> over CSS classes or XPath. They mirror how real users and screen readers find things, and survive refactors.</p></div>
+<div class="card"><h4>Never hard-sleep</h4><p>Replace <code>waitForTimeout()</code> with web-first assertions or explicit event/response waits.</p></div>
+<div class="card"><h4>Isolate every test</h4><p>Each test should set up its own data/state and not depend on execution order or a previous test's leftovers.</p></div>
+<div class="card"><h4>Use the Page Object Model</h4><p>Centralize locators/actions in classes; keep spec files readable and focused on behaviour, not selectors.</p></div>
+<div class="card"><h4>Reuse authenticated state</h4><p>Log in once via a setup project, reuse the storage state everywhere else, for dramatically faster suites.</p></div>
+<div class="card"><h4>Keep tests independent &amp; parallel-safe</h4><p>Avoid shared global state/files between tests; each worker/context must be able to run in isolation.</p></div>
+<div class="card"><h4>Assert meaningfully</h4><p>Assert on user-visible outcomes ("Order confirmed" text) rather than implementation details (an internal state variable).</p></div>
+<div class="card"><h4>Use trace on CI</h4><p>Set <code>trace: 'on-first-retry'</code> so you get a full debuggable trace exactly when you need it, without bloating every run.</p></div>
+<div class="card"><h4>Tag and layer your suite</h4><p>Use <code>@smoke</code> for a fast subset on every push, and a full <code>@regression</code> run nightly or pre-release.</p></div>
+<div class="card"><h4>Lint your TypeScript</h4><p>Enable strict mode in <code>tsconfig.json</code> and ESLint's Playwright plugin to catch missing <code>await</code>s — the most common real-world bug.</p></div>
+</div>
+
+<h3>A common real bug: forgetting await</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">wrong vs right</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="cm">// WRONG — missing await, click "fires and forgets", test races ahead</span>
+page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Submit'</span> }).click();
+expect(page.getByText(<span class="str">'Success'</span>)).toBeVisible();
+
+<span class="cm">// RIGHT</span>
+<span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Submit'</span> }).click();
+<span class="kw">await</span> expect(page.getByText(<span class="str">'Success'</span>)).toBeVisible();</pre>
+</div>
+<div class="tip"><b>Tip</b>Add the <code class="inline">eslint-plugin-playwright</code> package — its <code class="inline">playwright/missing-playwright-await</code> rule catches this exact mistake at commit time, before it ever reaches CI.</div>
+</section>
+
+<!-- ================= 26 SAMPLE PROJECT ================= -->
+<section class="topic" id="sample-project">
+<h2><span class="idx">26</span> End-to-End Sample Project</h2>
+<p>Putting it all together: a small but complete suite testing a fictional shopping site, using POM, fixtures, saved auth state, and both UI and API tests.</p>
+
+<h3>tsconfig.json</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">tsconfig.json</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code">{
+  <span class="str">"compilerOptions"</span>: {
+    <span class="str">"target"</span>: <span class="str">"ES2021"</span>,
+    <span class="str">"module"</span>: <span class="str">"commonjs"</span>,
+    <span class="str">"strict"</span>: <span class="kw">true</span>,
+    <span class="str">"esModuleInterop"</span>: <span class="kw">true</span>,
+    <span class="str">"skipLibCheck"</span>: <span class="kw">true</span>,
+    <span class="str">"resolveJsonModule"</span>: <span class="kw">true</span>
+  }
+}</pre>
+</div>
+
+<h3>pages/ProductsPage.ts</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">pages/ProductsPage.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { <span class="kw">type</span> Page, <span class="kw">type</span> Locator } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="kw">export class</span> ProductsPage {
+  <span class="kw">readonly</span> page: Page;
+  <span class="kw">readonly</span> productCards: Locator;
+  <span class="kw">readonly</span> cartBadge: Locator;
+
+  <span class="fn">constructor</span>(page: Page) {
+    <span class="kw">this</span>.page = page;
+    <span class="kw">this</span>.productCards = page.locator(<span class="str">'.product-card'</span>);
+    <span class="kw">this</span>.cartBadge = page.getByTestId(<span class="str">'cart-count'</span>);
+  }
+
+  <span class="kw">async</span> goto() { <span class="kw">await this</span>.page.goto(<span class="str">'/products'</span>); }
+
+  <span class="kw">async</span> addToCart(productName: <span class="kw">string</span>) {
+    <span class="kw">await this</span>.productCards
+      .filter({ hasText: productName })
+      .getByRole(<span class="str">'button'</span>, { name: <span class="str">'Add to cart'</span> })
+      .click();
+  }
+
+  cartCount() { <span class="kw">return this</span>.cartBadge.innerText(); }
+}</pre>
+</div>
+
+<h3>fixtures/pages.ts</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">fixtures/pages.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test <span class="kw">as</span> base } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+<span class="kw">import</span> { ProductsPage } <span class="kw">from</span> <span class="str">'../pages/ProductsPage'</span>;
+
+<span class="kw">type</span> Fixtures = { productsPage: ProductsPage };
+
+<span class="kw">export const</span> test = base.extend&lt;Fixtures&gt;({
+  productsPage: <span class="kw">async</span> ({ page }, use) => {
+    <span class="kw">await use</span>(<span class="kw">new</span> ProductsPage(page));
+  },
+});
+<span class="kw">export</span> { expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;</pre>
+</div>
+
+<h3>tests/shopping.spec.ts</h3>
+<div class="code-block">
+<div class="code-head"><span class="fname">tests/shopping.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre class="code"><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'../fixtures/pages'</span>;
+
+test.describe(<span class="str">'Shopping cart'</span>, () => {
+
+  test.beforeEach(<span class="kw">async</span> ({ productsPage }) => {
+    <span class="kw">await</span> productsPage.goto();
+  });
+
+  test(<span class="str">'adding a product updates the cart badge'</span>, <span class="kw">async</span> ({ productsPage }) => {
+    <span class="kw">await</span> productsPage.addToCart(<span class="str">'Wireless Mouse'</span>);
+    <span class="kw">await</span> expect.poll(() => productsPage.cartCount()).toBe(<span class="str">'1'</span>);
+  });
+
+  test(<span class="str">'network failure shows a friendly error'</span>, <span class="kw">async</span> ({ page, productsPage }) => {
+    <span class="kw">await</span> page.route(<span class="str">'**/api/cart'</span>, route => route.fulfill({ status: <span class="str">500</span> }));
+    <span class="kw">await</span> productsPage.addToCart(<span class="str">'Wireless Mouse'</span>);
+    <span class="kw">await</span> expect(page.getByText(<span class="str">"Couldn't add item, please retry"</span>)).toBeVisible();
+  });
+});</pre>
+</div>
+<div class="output-block"><div class="output-head">console output</div><pre class="output">Running 2 tests using 2 workers
+  <span class="pass">✓</span>  [chromium] › shopping.spec.ts:9:3 › adding a product updates the cart badge (612ms)
+  <span class="pass">✓</span>  [chromium] › shopping.spec.ts:14:3 › network failure shows a friendly error (401ms)
+
+  <span class="pass">2 passed</span> (1.1s)
+
+To open last HTML report run:
+  npx playwright show-report</pre></div>
+</section>
+
+<!-- ================= 27 CHEATSHEET ================= -->
+<section class="topic" id="cheatsheet">
+<h2><span class="idx">27</span> Command &amp; API Cheatsheet</h2>
+
+<h3>CLI commands</h3>
+<table>
+<tr><th>Command</th><th>Purpose</th></tr>
+<tr><td><code class="inline">npm init playwright@latest</code></td><td>Scaffold a new project</td></tr>
+<tr><td><code class="inline">npx playwright test</code></td><td>Run all tests</td></tr>
+<tr><td><code class="inline">npx playwright test file.spec.ts</code></td><td>Run one file</td></tr>
+<tr><td><code class="inline">npx playwright test -g "login"</code></td><td>Run tests matching a title pattern</td></tr>
+<tr><td><code class="inline">npx playwright test --headed</code></td><td>Show the browser window</td></tr>
+<tr><td><code class="inline">npx playwright test --debug</code></td><td>Open the Inspector</td></tr>
+<tr><td><code class="inline">npx playwright test --ui</code></td><td>Open interactive UI Mode</td></tr>
+<tr><td><code class="inline">npx playwright codegen &lt;url&gt;</code></td><td>Record actions as code</td></tr>
+<tr><td><code class="inline">npx playwright show-report</code></td><td>Open the HTML report</td></tr>
+<tr><td><code class="inline">npx playwright show-trace trace.zip</code></td><td>Open a specific trace file</td></tr>
+<tr><td><code class="inline">npx playwright install</code></td><td>Download browser binaries</td></tr>
+</table>
+
+<h3>Locators quick reference</h3>
+<table>
+<tr><th>Method</th><th>Finds…</th></tr>
+<tr><td><code class="inline">getByRole(role, {name})</code></td><td>Element by ARIA role and accessible name</td></tr>
+<tr><td><code class="inline">getByText(text)</code></td><td>Element containing visible text</td></tr>
+<tr><td><code class="inline">getByLabel(text)</code></td><td>Form field via associated &lt;label&gt;</td></tr>
+<tr><td><code class="inline">getByPlaceholder(text)</code></td><td>Input via its placeholder</td></tr>
+<tr><td><code class="inline">getByAltText(text)</code></td><td>Image via alt text</td></tr>
+<tr><td><code class="inline">getByTitle(text)</code></td><td>Element via title attribute</td></tr>
+<tr><td><code class="inline">getByTestId(id)</code></td><td>Element via data-testid</td></tr>
+<tr><td><code class="inline">locator(cssOrXPath)</code></td><td>Raw CSS/XPath selector (fallback)</td></tr>
+</table>
+
+<h3>Assertions quick reference</h3>
+<table>
+<tr><th>Assertion</th><th>Checks</th></tr>
+<tr><td><code class="inline">toBeVisible() / toBeHidden()</code></td><td>Element visibility</td></tr>
+<tr><td><code class="inline">toBeEnabled() / toBeDisabled()</code></td><td>Interactive state</td></tr>
+<tr><td><code class="inline">toBeChecked()</code></td><td>Checkbox/radio state</td></tr>
+<tr><td><code class="inline">toHaveText() / toContainText()</code></td><td>Text content</td></tr>
+<tr><td><code class="inline">toHaveValue()</code></td><td>Input value</td></tr>
+<tr><td><code class="inline">toHaveCount(n)</code></td><td>Number of matched elements</td></tr>
+<tr><td><code class="inline">toHaveAttribute() / toHaveClass() / toHaveCSS()</code></td><td>Attributes / classes / styles</td></tr>
+<tr><td><code class="inline">toHaveURL() / toHaveTitle()</code></td><td>Page URL / title</td></tr>
+<tr><td><code class="inline">toHaveScreenshot()</code></td><td>Pixel-level visual comparison</td></tr>
+</table>
+
+<h3>Glossary</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Fixture</td><td>A reusable dependency (page, context, custom object) injected automatically into tests</td></tr>
+<tr><td>Locator</td><td>A lazy, retrying reference to element(s) matching a query</td></tr>
+<tr><td>BrowserContext</td><td>An isolated session inside a browser instance, like an incognito profile</td></tr>
+<tr><td>Trace</td><td>A recorded, replayable timeline of an entire test run</td></tr>
+<tr><td>Project</td><td>A named test configuration (usually a browser/device) in the config file</td></tr>
+<tr><td>Storage state</td><td>Serialized cookies + localStorage, used to skip repeated logins</td></tr>
+<tr><td>Web-first assertion</td><td>An <code class="inline">expect()</code> call that auto-retries against a locator until it passes or times out</td></tr>
+<tr><td>Actionability</td><td>The set of checks (visible, stable, enabled…) Playwright verifies before acting on an element</td></tr>
+</table>
+
+<div class="note"><b>You've reached the end</b>You now have a complete, in-depth foundation in Playwright with TypeScript — from installation through locators, actions, assertions, fixtures, the Page Object Model, network mocking, API testing, visual regression, debugging/tracing, cross-browser projects, authentication, parallelism, reporting, and CI/CD. From here, the best next step is to build a small real suite against your own application and lean on <code class="inline">codegen</code>, <code class="inline">--ui</code> mode, and the Trace Viewer as you go.</div>
+</section>
+
+    </div>
+  </main>
+</div>
+
+<button class="totop" id="totopBtn" title="Back to top">↑</button>
+
+<footer>
+  Playwright + TypeScript — Complete Tutorial &nbsp;·&nbsp; <span class="accent">Learn once, test everywhere.</span>
+</footer>
+
+<script>
+// Sidebar active link highlighting on scroll
+const sections = document.querySelectorAll('section.topic');
+const navLinks = document.querySelectorAll('.sidebar nav a');
+const progressFill = document.getElementById('progressFill');
+
+function onScroll(){
+  let currentId = '';
+  const scrollPos = window.scrollY + 120;
+  sections.forEach(sec => {
+    if (sec.offsetTop <= scrollPos) currentId = sec.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+  });
+
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+  progressFill.style.width = pct + '%';
+
+  const totop = document.getElementById('totopBtn');
+  totop.classList.toggle('show', window.scrollY > 600);
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+document.getElementById('totopBtn').addEventListener('click', () => {
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+// Mobile sidebar toggle
+const burger = document.getElementById('burgerBtn');
+const sidebar = document.getElementById('sidebar');
+burger.addEventListener('click', () => sidebar.classList.toggle('open'));
+navLinks.forEach(link => link.addEventListener('click', () => sidebar.classList.remove('open')));
+document.addEventListener('click', (e) => {
+  if (window.innerWidth <= 980 && sidebar.classList.contains('open') &&
+      !sidebar.contains(e.target) && e.target !== burger) {
+    sidebar.classList.remove('open');
+  }
+});
+
+// Copy-to-clipboard for code blocks
+function copyCode(btn){
+  const pre = btn.closest('.code-block').querySelector('pre.code');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = original, 1500);
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angular + TypeScript — The Complete Field Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/nord.min.css">
+<style>
+:root{
+  --bg:#faf8f4;
+  --panel:#ffffff;
+  --ink:#1e2530;
+  --ink-soft:#525b68;
+  --line:#e4e0d6;
+  --rail:#12181f;
+  --rail-ink:#c9d1dc;
+  --rail-ink-dim:#7a8494;
+  --accent:#1f6f5c;
+  --accent-soft:#e4f1ec;
+  --accent2:#a2582f;
+  --accent2-soft:#f6e9dd;
+  --code-bg:#0f1720;
+  --radius:10px;
+  --maxw:920px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Source Sans 3',system-ui,sans-serif;
+  font-size:16.5px;
+  line-height:1.65;
+}
+h1,h2,h3,h4{
+  font-family:'Fraunces',serif;
+  color:#141a22;
+  line-height:1.2;
+  letter-spacing:-0.01em;
+}
+code,pre,kbd{font-family:'JetBrains Mono',monospace;}
+a{color:var(--accent);}
+.layout{display:flex; min-height:100vh;}
+
+/* ---------- Sidebar rail ---------- */
+.rail{
+  width:290px;
+  min-width:290px;
+  background:var(--rail);
+  color:var(--rail-ink);
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  padding:26px 0 60px;
+}
+.rail::-webkit-scrollbar{width:8px;}
+.rail::-webkit-scrollbar-thumb{background:#2a3340;border-radius:8px;}
+.rail-brand{
+  padding:0 22px 18px;
+  border-bottom:1px solid #232b36;
+  margin-bottom:14px;
+}
+.rail-brand .mark{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;height:34px;
+  border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),#134639);
+  color:#fff;
+  font-family:'Fraunces',serif;
+  font-weight:700;
+  font-size:16px;
+  margin-bottom:10px;
+}
+.rail-brand .title{font-family:'Fraunces',serif; font-size:17px; color:#fff; font-weight:600;}
+.rail-brand .subtitle{font-size:12.5px; color:var(--rail-ink-dim); margin-top:3px;}
+.rail nav{padding:6px 12px;}
+.rail-group-label{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#57626f;
+  padding:16px 10px 6px;
+  font-weight:600;
+}
+.rail a.link{
+  display:block;
+  padding:6px 10px;
+  border-radius:7px;
+  color:var(--rail-ink);
+  text-decoration:none;
+  font-size:13.6px;
+  margin:1px 0;
+  border-left:2px solid transparent;
+}
+.rail a.link:hover{background:#1a212a; color:#fff;}
+.rail a.link.sub{padding-left:22px; font-size:13px; color:var(--rail-ink-dim);}
+.rail a.link.sub:hover{color:#fff;}
+
+/* ---------- Main content ---------- */
+main{flex:1; min-width:0;}
+.hero{
+  padding:64px 48px 46px;
+  background:
+    radial-gradient(900px 420px at 85% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(700px 380px at -5% 0%, var(--accent2-soft), transparent 55%);
+  border-bottom:1px solid var(--line);
+}
+.hero .eyebrow{
+  display:inline-block;
+  font-size:12px;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--accent);
+  font-weight:700;
+  background:var(--accent-soft);
+  padding:5px 12px;
+  border-radius:20px;
+  margin-bottom:18px;
+}
+.hero h1{font-size:44px; max-width:780px; margin:0 0 14px;}
+.hero p.lead{font-size:18px; color:var(--ink-soft); max-width:640px; margin:0 0 22px;}
+.hero .stats{display:flex; gap:26px; flex-wrap:wrap; margin-top:22px;}
+.hero .stat b{display:block; font-family:'Fraunces',serif; font-size:26px; color:#141a22;}
+.hero .stat span{font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;}
+
+.content{max-width:var(--maxw); margin:0 auto; padding:8px 48px 120px;}
+
+section.chapter{padding-top:52px; scroll-margin-top:20px;}
+section.topic{padding-top:38px; scroll-margin-top:20px;}
+.chapter-num{
+  font-family:'JetBrains Mono',monospace;
+  color:var(--accent2);
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+h2.chapter-title{font-size:30px; margin:6px 0 6px;}
+h3.topic-title{font-size:22px; margin:0 0 4px; padding-top:6px; border-top:1px solid var(--line); padding-top:22px;}
+h4{font-size:17px; margin:22px 0 8px;}
+.chapter-intro{color:var(--ink-soft); font-size:16px; max-width:760px; margin-bottom:6px;}
+
+p{margin:12px 0;}
+ul,ol{padding-left:22px;}
+li{margin:6px 0;}
+
+.callout{
+  border-radius:var(--radius);
+  padding:14px 18px;
+  margin:18px 0;
+  font-size:15px;
+  border:1px solid var(--line);
+}
+.callout.note{background:var(--accent-soft); border-color:#cfe6dc;}
+.callout.warn{background:var(--accent2-soft); border-color:#ecd3ba;}
+.callout .label{font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:5px; display:block;}
+.callout.note .label{color:var(--accent);}
+.callout.warn .label{color:var(--accent2);}
+
+.codewrap{margin:16px 0 20px; border-radius:var(--radius); overflow:hidden; border:1px solid #1c2733; box-shadow:0 3px 14px rgba(20,26,34,.08);}
+.codewrap .bar{
+  background:#0b121a;
+  color:#8b97a8;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  padding:8px 14px;
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #1c2733;
+}
+.codewrap .bar .dots{display:flex; gap:5px;}
+.codewrap .bar .dots span{width:8px;height:8px;border-radius:50%;background:#2a3745;display:inline-block;}
+pre{margin:0; background:var(--code-bg); padding:16px 18px; overflow-x:auto; font-size:13.6px; line-height:1.6;}
+code.inline{
+  background:#eee7d9;
+  color:#7a3d1a;
+  padding:1.5px 6px;
+  border-radius:5px;
+  font-size:.88em;
+}
+
+.output-tag{
+  display:inline-block;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:700;
+  color:#3a6f5e;
+  background:#e4f1ec;
+  padding:3px 9px;
+  border-radius:5px;
+  margin:14px 0 -6px;
+}
+.output-box{
+  background:#fff;
+  border:1px dashed #b9c4b0;
+  border-radius:8px;
+  padding:12px 16px;
+  margin:6px 0 18px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  color:#2c3a33;
+  white-space:pre-wrap;
+}
+
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14.5px;}
+th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line);}
+th{background:#f2efe6; font-weight:700; color:#3b3226; font-size:12.5px; text-transform:uppercase; letter-spacing:.03em;}
+tr:hover td{background:#fbfaf6;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0;}
+@media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+.card{border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; background:var(--panel);}
+.card h5{margin:0 0 8px; font-family:'Fraunces',serif; font-size:15px;}
+
+.quiz{background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:14px 18px; margin:16px 0;}
+.quiz b{color:var(--accent);}
+
+.divider-end{
+  margin-top:70px; padding:28px; text-align:center; border-top:1px solid var(--line);
+  color:var(--ink-soft); font-size:14px;
+}
+.badge{display:inline-block; background:#eee; color:#555; font-size:11px; padding:2px 8px; border-radius:20px; margin-left:8px; vertical-align:middle;}
+.badge.new{background:#fde8d8; color:#a2582f;}
+::selection{background:#c7e6da;}
+@media(max-width:900px){
+  .rail{position:fixed; left:-290px; transition:left .2s; z-index:40;}
+  .rail.open{left:0;}
+  .hero{padding:44px 22px 30px;}
+  .content{padding:8px 22px 100px;}
+  h2.chapter-title{font-size:24px;}
+  .hero h1{font-size:30px;}
+}
+.menu-btn{display:none; position:fixed; top:14px; left:14px; z-index:50; background:var(--rail); color:#fff; border:none; width:40px; height:40px; border-radius:8px; font-size:18px;}
+@media(max-width:900px){.menu-btn{display:block;}}
+</style>
+</head>
+<body>
+<button class="menu-btn" onclick="document.querySelector('.rail').classList.toggle('open')">&#9776;</button>
+<div class="layout">
+
+<aside class="rail">
+  <div class="rail-brand">
+    <div class="mark">A</div>
+    <div class="title">Angular + TypeScript</div>
+    <div class="subtitle">Complete field notes, start to full-stack</div>
+  </div>
+  <nav>
+    <div class="rail-group-label">Getting Oriented</div>
+    <a class="link" href="#intro">1. Introduction</a>
+    <a class="link" href="#setup">2. Environment Setup</a>
+
+    <div class="rail-group-label">TypeScript</div>
+    <a class="link" href="#ts-basics">3. TypeScript Fundamentals</a>
+    <a class="link sub" href="#ts-types">Types & Type Inference</a>
+    <a class="link sub" href="#ts-functions">Functions</a>
+    <a class="link sub" href="#ts-interfaces">Interfaces & Type Aliases</a>
+    <a class="link sub" href="#ts-classes">Classes & OOP</a>
+    <a class="link sub" href="#ts-generics">Generics</a>
+    <a class="link sub" href="#ts-advanced">Advanced Types</a>
+    <a class="link sub" href="#ts-modules">Modules & Decorators</a>
+
+    <div class="rail-group-label">Angular Core</div>
+    <a class="link" href="#architecture">4. Angular Architecture</a>
+    <a class="link" href="#first-app">5. Your First App</a>
+    <a class="link" href="#components">6. Components In Depth</a>
+    <a class="link" href="#binding">7. Templates & Data Binding</a>
+    <a class="link" href="#directives">8. Directives</a>
+    <a class="link" href="#pipes">9. Pipes</a>
+    <a class="link" href="#lifecycle">10. Lifecycle Hooks</a>
+    <a class="link" href="#communication">11. Component Communication</a>
+
+    <div class="rail-group-label">Services & Data</div>
+    <a class="link" href="#di">12. Services & Dependency Injection</a>
+    <a class="link" href="#rxjs">13. Observables & RxJS</a>
+    <a class="link" href="#http">14. HTTP Client</a>
+    <a class="link" href="#interceptors">15. Interceptors & Auth</a>
+
+    <div class="rail-group-label">Forms & Routing</div>
+    <a class="link" href="#forms-template">16. Template-Driven Forms</a>
+    <a class="link" href="#forms-reactive">17. Reactive Forms</a>
+    <a class="link" href="#routing">18. Routing & Navigation</a>
+
+    <div class="rail-group-label">Modern Angular</div>
+    <a class="link" href="#standalone">19. Standalone Components</a>
+    <a class="link" href="#signals">20. Signals</a>
+    <a class="link" href="#state">21. State Management</a>
+    <a class="link" href="#animations">22. Animations</a>
+    <a class="link" href="#testing">23. Testing</a>
+
+    <div class="rail-group-label">Ship It</div>
+    <a class="link" href="#fullstack">24. Full-Stack Project (MEAN)</a>
+    <a class="link" href="#deployment">25. Build & Deployment</a>
+    <a class="link" href="#bestpractices">26. Best Practices & Structure</a>
+    <a class="link" href="#cheatsheet">27. Cheat Sheet & Interview Q&A</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <span class="eyebrow">Notes &middot; Start to Finish</span>
+  <h1>Angular with TypeScript — the whole map, in depth</h1>
+  <p class="lead">Everything from a <code class="inline">let</code> vs <code class="inline">const</code> in TypeScript to shipping
+  a full-stack Angular + Node + MongoDB app with auth, guards, and a production build. Read top to bottom once, then use the
+  sidebar as a reference.</p>
+  <div class="stats">
+    <div class="stat"><b>27</b><span>Chapters</span></div>
+    <div class="stat"><b>120+</b><span>Code Examples</span></div>
+    <div class="stat"><b>1</b><span>Full-Stack Project</span></div>
+    <div class="stat"><b>0</b><span>Prior Angular knowledge needed</span></div>
+  </div>
+</div>
+
+<div class="content">
+<section class="chapter" id="intro">
+  <span class="chapter-num">CHAPTER 01</span>
+  <h2 class="chapter-title">Introduction to Angular</h2>
+  <p class="chapter-intro">What Angular actually is, why it exists, and how it differs from React/Vue and from AngularJS (the old one). Read this before touching any code — it will save you a lot of confusion later.</p>
+
+  <h4>What is Angular?</h4>
+  <p>Angular is a <b>complete front-end application framework</b> maintained by Google, written in and designed for <b>TypeScript</b>. Unlike React (a library for building UI) Angular ships as a full platform: it includes routing, forms, HTTP client, animations, dependency injection, a build system, and a CLI — all official, all maintained together. This is the single biggest mental shift coming from React: in Angular you rarely go shopping for third-party libraries for basic things like routing or forms.</p>
+
+  <div class="callout note">
+    <span class="label">Angular vs AngularJS</span>
+    "AngularJS" (versions 1.x) is the old framework from 2010, based on JavaScript and <code class="inline">$scope</code>. "Angular" (versions 2 and above, currently on Angular 18+) is a complete rewrite based on TypeScript and components. They are not compatible. When people say "Angular" today they mean Angular 2+. This tutorial covers modern Angular (v17/18 syntax, including Signals and Standalone Components, while also teaching the classic NgModule style you'll still see in most existing codebases).
+  </div>
+
+  <h4>Why Angular uses TypeScript</h4>
+  <p>JavaScript is dynamically typed — you find out about a typo like <code class="inline">usr.naem</code> only when the code runs. TypeScript adds a type system on top of JavaScript that is checked <b>at compile time</b>, before the code ever runs. Angular's entire API (components, services, forms, HTTP) is designed around TypeScript's type system: decorators, interfaces, generics. You genuinely cannot use Angular productively without learning TypeScript, which is why Chapter 3 teaches it in depth before we write a single Angular component.</p>
+
+  <h4>Core building blocks (the vocabulary)</h4>
+  <table>
+    <tr><th>Concept</th><th>What it is</th></tr>
+    <tr><td><b>Component</b></td><td>A TypeScript class + HTML template + CSS that controls a patch of screen. The fundamental UI unit.</td></tr>
+    <tr><td><b>Module (NgModule)</b></td><td>A container that groups related components/services together. Classic Angular apps are organized into modules (less needed since standalone components).</td></tr>
+    <tr><td><b>Template</b></td><td>HTML enriched with Angular syntax (bindings, directives) that defines what a component renders.</td></tr>
+    <tr><td><b>Directive</b></td><td>A class that adds behavior to existing DOM elements (e.g. *ngIf, *ngFor).</td></tr>
+    <tr><td><b>Service</b></td><td>A plain TypeScript class that holds logic/data not tied to a specific view (e.g. talking to an API).</td></tr>
+    <tr><td><b>Dependency Injection (DI)</b></td><td>Angular's mechanism for supplying services to classes that need them, automatically.</td></tr>
+    <tr><td><b>Pipe</b></td><td>A simple function used in templates to transform displayed data, e.g. <code class="inline">{{ price | currency }}</code>.</td></tr>
+    <tr><td><b>Router</b></td><td>Maps URL paths to components, enabling single-page-app navigation.</td></tr>
+    <tr><td><b>RxJS Observable</b></td><td>A stream of async values over time — Angular's HTTP client, forms, and router are all built on Observables.</td></tr>
+  </table>
+
+  <h4>How an Angular app boots up (mental model)</h4>
+  <p>Every Angular app has exactly one entry point. Roughly, the boot sequence is:</p>
+  <ol>
+    <li><code class="inline">main.ts</code> runs first — it calls <code class="inline">bootstrapApplication(AppComponent)</code> (modern) or <code class="inline">platformBrowserDynamic().bootstrapModule(AppModule)</code> (classic).</li>
+    <li>Angular creates the <b>root component</b>, usually <code class="inline">AppComponent</code>, and renders it into <code class="inline">&lt;app-root&gt;&lt;/app-root&gt;</code> inside <code class="inline">index.html</code>.</li>
+    <li>The root component's template can reference child components, which Angular resolves and renders recursively — this builds the component tree, which mirrors what you see on screen.</li>
+    <li>The Router (if configured) then decides, based on the current URL, which component gets placed inside <code class="inline">&lt;router-outlet&gt;&lt;/router-outlet&gt;</code>.</li>
+  </ol>
+
+  <div class="output-tag">Big picture</div>
+  <div class="output-box">index.html  →  &lt;app-root&gt;
+                    │
+               AppComponent  (root)
+               ├── HeaderComponent
+               ├── router-outlet → (HomeComponent | ProductListComponent | ...)
+               └── FooterComponent</div>
+</section>
+
+<section class="chapter" id="setup">
+  <span class="chapter-num">CHAPTER 02</span>
+  <h2 class="chapter-title">Environment Setup & Angular CLI</h2>
+  <p class="chapter-intro">Everything you need installed, and the CLI commands you will type every single day.</p>
+
+  <h4>1. Install Node.js and npm</h4>
+  <p>Angular needs Node.js (npm comes bundled with it). Check current LTS compatibility on angular.dev before installing, but generally the latest LTS Node works.</p>
+  <div class="codewrap"><div class="bar"><span>terminal</span><span class="dots"><span></span><span></span><span></span></span></div><pre><code class="language-bash">node -v      # confirm Node is installed, e.g. v20.11.0
+npm -v       # confirm npm is installed, e.g. 10.2.4</code></pre></div>
+
+  <h4>2. Install the Angular CLI globally</h4>
+  <p>The CLI (<code class="inline">ng</code>) is the tool that scaffolds projects, generates components/services, runs the dev server, and builds for production.</p>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">npm install -g @angular/cli
+ng version</code></pre></div>
+
+  <h4>3. Create a new project</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng new my-first-app
+# CLI will ask:
+#   ? Would you like to add Angular routing?   Yes
+#   ? Which stylesheet format would you like?  CSS  (or SCSS)
+#   ? Do you want SSR / SSG?                    No (for now)
+
+cd my-first-app
+ng serve --open      # builds, starts dev server, opens http://localhost:4200</code></pre></div>
+
+  <div class="output-tag">Generated project structure</div>
+  <div class="output-box">my-first-app/
+├── src/
+│   ├── app/
+│   │   ├── app.component.ts        (root component logic)
+│   │   ├── app.component.html      (root component template)
+│   │   ├── app.component.css       (root component styles)
+│   │   ├── app.config.ts           (application-wide providers, modern Angular)
+│   │   └── app.routes.ts           (route definitions)
+│   ├── assets/                     (images, static files)
+│   ├── index.html                  (the single real HTML page)
+│   ├── main.ts                     (bootstraps the app)
+│   └── styles.css                  (global styles)
+├── angular.json                    (workspace/build configuration)
+├── package.json                    (npm dependencies & scripts)
+├── tsconfig.json                   (TypeScript compiler options)
+└── node_modules/</div>
+
+  <h4>4. The CLI commands you'll use constantly</h4>
+  <table>
+    <tr><th>Command</th><th>Purpose</th></tr>
+    <tr><td><code class="inline">ng serve</code></td><td>Run the dev server with live-reload (default: localhost:4200)</td></tr>
+    <tr><td><code class="inline">ng generate component product-card</code> (or <code class="inline">ng g c product-card</code>)</td><td>Scaffold a new component (.ts, .html, .css, spec.ts)</td></tr>
+    <tr><td><code class="inline">ng g service data/product</code></td><td>Scaffold a new injectable service</td></tr>
+    <tr><td><code class="inline">ng g directive shared/highlight</code></td><td>Scaffold a custom directive</td></tr>
+    <tr><td><code class="inline">ng g pipe shared/truncate</code></td><td>Scaffold a custom pipe</td></tr>
+    <tr><td><code class="inline">ng g module admin --routing</code></td><td>Scaffold an NgModule with its own routing file</td></tr>
+    <tr><td><code class="inline">ng g guard auth/auth</code></td><td>Scaffold a route guard</td></tr>
+    <tr><td><code class="inline">ng build</code></td><td>Production build, output in <code class="inline">dist/</code></td></tr>
+    <tr><td><code class="inline">ng test</code></td><td>Run unit tests (Karma + Jasmine by default)</td></tr>
+    <tr><td><code class="inline">ng add @angular/material</code></td><td>Install & auto-configure a library/schematic</td></tr>
+  </table>
+
+  <div class="callout note">
+    <span class="label">Editor</span>
+    Use VS Code with the "Angular Language Service" extension — it gives you autocomplete and type-checking <i>inside HTML templates</i>, which is extremely valuable once bindings get complex.
+  </div>
+</section>
+
+<section class="chapter" id="ts-basics">
+  <span class="chapter-num">CHAPTER 03</span>
+  <h2 class="chapter-title">TypeScript Fundamentals</h2>
+  <p class="chapter-intro">TypeScript is a superset of JavaScript — every valid JS file is valid TS. It adds static types, interfaces, generics, and modern class features, all of which get "compiled away" (transpiled) into plain JavaScript that runs in the browser. This chapter is deliberately thorough: Angular is unreadable without a firm grip on everything below.</p>
+
+  <section class="topic" id="ts-types">
+    <h3 class="topic-title">Types & Type Inference</h3>
+    <p>You can annotate a variable's type explicitly, or let TypeScript <b>infer</b> it from the assigned value. Once a type is fixed, assigning a value of a different type is a compile-time error.</p>
+
+    <div class="codewrap"><div class="bar"><span>types.ts</span></div><pre><code class="language-typescript">// Explicit annotation
+let username: string = "aditya";
+let age: number = 21;
+let isActive: boolean = true;
+
+// Inference — TypeScript figures out the type automatically
+let city = "Chennai";   // inferred as string
+// city = 42;            ❌ Error: Type 'number' is not assignable to type 'string'
+
+// Arrays
+let scores: number[] = [10, 20, 30];
+let names: Array<string> = ["a", "b"];     // generic array syntax, same meaning
+
+// Tuples — fixed-length array with fixed types per position
+let user: [string, number] = ["aditya", 21];
+
+// any — opts OUT of type checking (avoid unless necessary)
+let raw: any = 5;
+raw = "now a string";   // allowed, but defeats the purpose of TS
+
+// unknown — safer alternative to any, forces a type check before use
+let input: unknown = getUserInput();
+if (typeof input === "string") {
+  console.log(input.toUpperCase());  // OK, TS narrowed the type inside the if
+}
+
+// void — a function that returns nothing
+function logMessage(msg: string): void {
+  console.log(msg);
+}
+
+// null / undefined
+let empty: null = null;
+let notSet: undefined = undefined;
+
+// never — a function that never returns normally (throws or infinite loop)
+function throwError(msg: string): never {
+  throw new Error(msg);
+}</code></pre></div>
+
+    <div class="callout note"><span class="label">Union & Literal Types</span>
+    <p>A variable can be restricted to one of several exact types or exact values:</p>
+<pre style="margin-top:8px"><code class="language-typescript">let id: string | number;      // union type — can hold either
+id = "abc123";
+id = 42;
+
+type Status = "pending" | "approved" | "rejected";  // literal type union
+let orderStatus: Status = "pending";
+// orderStatus = "shipped";   ❌ Error — not one of the allowed literal values</code></pre></div>
+  </section>
+
+  <section class="topic" id="ts-functions">
+    <h3 class="topic-title">Functions</h3>
+    <div class="codewrap"><div class="bar"><span>functions.ts</span></div><pre><code class="language-typescript">// Parameter and return types
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+// Optional parameter — mark with ?
+function greet(name: string, title?: string): string {
+  return title ? `Hello, ${title} ${name}` : `Hello, ${name}`;
+}
+greet("Rao");            // OK
+greet("Rao", "Dr.");      // OK
+
+// Default parameter
+function power(base: number, exponent: number = 2): number {
+  return Math.pow(base, exponent);
+}
+
+// Rest parameters
+function sum(...nums: number[]): number {
+  return nums.reduce((total, n) => total + n, 0);
+}
+sum(1, 2, 3, 4);  // 10
+
+// Arrow functions (used constantly in Angular — RxJS callbacks, event handlers)
+const multiply = (a: number, b: number): number => a * b;
+
+// Function type as a variable's type
+let operation: (a: number, b: number) => number;
+operation = add;</code></pre></div>
+  </section>
+
+  <section class="topic" id="ts-interfaces">
+    <h3 class="topic-title">Interfaces & Type Aliases</h3>
+    <p>Interfaces describe the <b>shape</b> of an object: what properties and methods it must have. This is the single most-used TypeScript feature in real Angular codebases — every API response, form value, and component input is typically typed with an interface.</p>
+
+    <div class="codewrap"><div class="bar"><span>models/user.model.ts</span></div><pre><code class="language-typescript">export interface User {
+  id: number;
+  name: string;
+  email: string;
+  age?: number;            // optional property
+  readonly createdAt: Date; // cannot be reassigned after creation
+}
+
+const user1: User = {
+  id: 1,
+  name: "Meera",
+  email: "meera@example.com",
+  createdAt: new Date()
+};
+
+// user1.createdAt = new Date(); ❌ Error — readonly
+
+// Interfaces can extend other interfaces
+export interface Admin extends User {
+  permissions: string[];
+}
+
+// Interfaces can describe function shapes too
+interface SearchFn {
+  (source: string, term: string): boolean;
+}
+const search: SearchFn = (src, term) => src.includes(term);</code></pre></div>
+
+    <p><b>Type aliases</b> (<code class="inline">type</code>) are similar but more flexible — they can also represent unions, tuples, and primitives, not just object shapes.</p>
+    <div class="codewrap"><div class="bar"><span>types.ts</span></div><pre><code class="language-typescript">type ID = string | number;
+type Point = { x: number; y: number };
+type Callback = (err: Error | null, data?: string) => void;</code></pre></div>
+
+    <div class="callout note"><span class="label">Interface vs Type — which to use?</span>
+    Use <code class="inline">interface</code> for object/class shapes (it supports <code class="inline">extends</code> and declaration merging, and gives clearer error messages). Use <code class="inline">type</code> when you need unions, tuples, or mapped types. In Angular projects, interfaces dominate for models (<code class="inline">User</code>, <code class="inline">Product</code>) and types are common for narrow unions like statuses.</div>
+  </section>
+
+  <section class="topic" id="ts-classes">
+    <h3 class="topic-title">Classes & OOP</h3>
+    <p>Angular components, services, guards, pipes, and directives are all TypeScript <b>classes</b>. Understanding class syntax deeply is non-negotiable.</p>
+
+    <div class="codewrap"><div class="bar"><span>classes.ts</span></div><pre><code class="language-typescript">class Person {
+  // Property declarations with access modifiers
+  public name: string;
+  private ssn: string;
+  protected age: number;
+  readonly nationality: string = "Indian";
+
+  constructor(name: string, ssn: string, age: number) {
+    this.name = name;
+    this.ssn = ssn;
+    this.age = age;
+  }
+
+  // Method
+  introduce(): string {
+    return `Hi, I'm ${this.name}, ${this.age} years old.`;
+  }
+
+  // Getter / setter
+  get details(): string {
+    return `${this.name} (${this.age})`;
+  }
+  set updateAge(newAge: number) {
+    if (newAge > 0) this.age = newAge;
+  }
+}
+
+// Shorthand: parameter properties (very common in Angular constructors!)
+class Employee {
+  constructor(
+    public name: string,
+    private salary: number
+  ) {}
+  // 'name' and 'salary' are automatically created as class properties —
+  // this is EXACTLY the pattern used for Angular's dependency injection:
+  // constructor(private http: HttpClient, public router: Router) {}
+}
+
+// Inheritance
+class Manager extends Employee {
+  constructor(name: string, salary: number, public teamSize: number) {
+    super(name, salary);   // must call super() first in a subclass constructor
+  }
+}
+
+// Abstract classes — cannot be instantiated directly, only extended
+abstract class Shape {
+  abstract area(): number;         // must be implemented by subclasses
+  describe(): string {
+    return `Area is ${this.area()}`;
+  }
+}
+class Circle extends Shape {
+  constructor(private radius: number) { super(); }
+  area(): number { return Math.PI * this.radius ** 2; }
+}
+
+// Implementing an interface
+interface Drivable {
+  speed: number;
+  drive(): void;
+}
+class Car implements Drivable {
+  speed = 0;
+  drive() { this.speed += 10; }
+}
+
+// Static members — belong to the class, not an instance
+class MathUtils {
+  static PI = 3.14159;
+  static square(n: number): number { return n * n; }
+}
+MathUtils.square(5); // 25 — called on the class, no instance needed</code></pre></div>
+
+    <table>
+      <tr><th>Modifier</th><th>Meaning</th></tr>
+      <tr><td><code class="inline">public</code></td><td>Accessible everywhere (default if omitted)</td></tr>
+      <tr><td><code class="inline">private</code></td><td>Accessible only inside the same class</td></tr>
+      <tr><td><code class="inline">protected</code></td><td>Accessible in the class and its subclasses</td></tr>
+      <tr><td><code class="inline">readonly</code></td><td>Can be set only once (declaration or constructor)</td></tr>
+      <tr><td><code class="inline">static</code></td><td>Belongs to the class itself, not instances</td></tr>
+    </table>
+  </section>
+
+  <section class="topic" id="ts-generics">
+    <h3 class="topic-title">Generics</h3>
+    <p>Generics let a function, class, or interface work with <b>any type</b> while still preserving type safety — instead of writing separate code for numbers, strings, and objects, you write it once with a type placeholder. Angular's <code class="inline">HttpClient</code> uses generics everywhere: <code class="inline">http.get&lt;Product[]&gt;(url)</code>.</p>
+
+    <div class="codewrap"><div class="bar"><span>generics.ts</span></div><pre><code class="language-typescript">// A generic function — T is a placeholder decided at the call site
+function identity<T>(value: T): T {
+  return value;
+}
+identity<string>("hello");   // T = string
+identity<number>(42);        // T = number
+identity("auto-inferred");   // TS infers T = string, no need to specify
+
+// A generic function operating on arrays of any type
+function firstElement<T>(arr: T[]): T | undefined {
+  return arr[0];
+}
+firstElement<number>([1, 2, 3]);   // 1
+firstElement(["a", "b"]);          // "a" (inferred)
+
+// A generic interface — exactly the shape of a typical API response wrapper
+interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  message?: string;
+}
+const res: ApiResponse<User> = {
+  success: true,
+  data: { id: 1, name: "Ravi", email: "r@x.com", createdAt: new Date() }
+};
+
+// A generic class
+class Box<T> {
+  private contents: T;
+  constructor(value: T) { this.contents = value; }
+  get(): T { return this.contents; }
+}
+const numberBox = new Box<number>(10);
+const stringBox = new Box<string>("hi");
+
+// Constrained generics — T must have a 'length' property
+function logLength<T extends { length: number }>(item: T): void {
+  console.log(item.length);
+}
+logLength("hello");     // OK, strings have .length
+logLength([1, 2, 3]);   // OK, arrays have .length
+// logLength(42);        ❌ Error — number has no .length</code></pre></div>
+
+    <div class="callout note"><span class="label">Why this matters for Angular</span>
+    Real code you will write on day one: <code class="inline">this.http.get&lt;Product[]&gt;('/api/products').subscribe(products =&gt; ...)</code>. The <code class="inline">&lt;Product[]&gt;</code> is a generic parameter telling TypeScript "the response body will be an array of Product objects" — you then get full autocomplete on <code class="inline">products</code>.</div>
+  </section>
+
+  <section class="topic" id="ts-advanced">
+    <h3 class="topic-title">Advanced Types & Utilities</h3>
+    <div class="codewrap"><div class="bar"><span>advanced.ts</span></div><pre><code class="language-typescript">// Enums — named constant sets
+enum Role { Admin, Editor, Viewer }
+let myRole: Role = Role.Admin;   // 0
+
+enum Direction { Up = "UP", Down = "DOWN" }  // string enum, more readable at runtime
+
+// Type narrowing with typeof / instanceof
+function printId(id: string | number) {
+  if (typeof id === "string") {
+    console.log(id.toUpperCase());
+  } else {
+    console.log(id.toFixed(2));
+  }
+}
+
+// Type assertion — telling the compiler "trust me, I know the type"
+const input = document.getElementById("email") as HTMLInputElement;
+console.log(input.value);
+
+// Non-null assertion operator (!)
+function process(value: string | null) {
+  console.log(value!.trim());   // asserts value is NOT null here
+}
+
+// Optional chaining and nullish coalescing (JS features, used constantly)
+const city = user?.address?.city ?? "Unknown";
+//            └─ safely digs in, returns undefined instead of throwing
+//                                        └─ falls back only on null/undefined
+
+// Utility types — built into TypeScript, very common in Angular forms/models
+interface Product { id: number; name: string; price: number; }
+
+type PartialProduct = Partial<Product>;     // all properties optional — great for PATCH requests
+type ReadonlyProduct = Readonly<Product>;   // all properties readonly
+type ProductPreview = Pick<Product, "id" | "name">;   // only chosen keys
+type ProductNoId = Omit<Product, "id">;               // all keys except listed
+
+function updateProduct(id: number, changes: Partial<Product>) {
+  // caller can pass { price: 999 } without name/id
+}</code></pre></div>
+  </section>
+
+  <section class="topic" id="ts-modules">
+    <h3 class="topic-title">Modules & Decorators</h3>
+    <p>TypeScript files are ES modules: each file is its own scope, and you explicitly <code class="inline">export</code> what should be visible elsewhere and <code class="inline">import</code> what you need. This is exactly how every Angular file is organized.</p>
+    <div class="codewrap"><div class="bar"><span>math.utils.ts</span></div><pre><code class="language-typescript">export function square(n: number): number { return n * n; }
+export const PI = 3.14159;
+export default class Calculator { /* ... */ }   // one default export per file</code></pre></div>
+    <div class="codewrap"><div class="bar"><span>app.component.ts</span></div><pre><code class="language-typescript">import { square, PI } from './math.utils';
+import Calculator from './math.utils';
+import { Component } from '@angular/core';   // importing from a library</code></pre></div>
+
+    <h4>Decorators — the syntax that makes Angular "Angular"</h4>
+    <p>A decorator is a special function, prefixed with <code class="inline">@</code>, attached to a class, method, or property, that attaches metadata or modifies behavior. Angular uses decorators to tell its compiler "this class is a component," "this class is a service," "this property should receive data from a parent," etc. Decorators themselves are a TypeScript/JS proposal that Angular leans on heavily.</p>
+    <div class="codewrap"><div class="bar"><span>example</span></div><pre><code class="language-typescript">@Component({                 // class decorator — marks AppComponent as an Angular component
+  selector: 'app-root',
+  templateUrl: './app.component.html'
+})
+export class AppComponent {
+
+  @Input() title!: string;   // property decorator — marks 'title' as receivable from a parent
+
+  @Output() saved = new EventEmitter<void>();  // property decorator — marks an event emitter
+
+  constructor(@Inject(LOCALE_ID) private locale: string) {}  // parameter decorator
+}</code></pre></div>
+    <div class="callout warn"><span class="label">Enable decorators</span>
+    Angular CLI projects already configure <code class="inline">tsconfig.json</code> with <code class="inline">"experimentalDecorators": true</code>. If you ever hand-roll a TypeScript project, you must set this yourself or decorators won't compile.</div>
+  </section>
+
+  <div class="quiz"><b>Checkpoint —</b> Before moving on, you should be able to: write a typed function with default/optional params, define an interface for an API model, write a class with a constructor using parameter properties, and explain what <code class="inline">Partial&lt;T&gt;</code> does. If any of that felt shaky, re-read this chapter — everything from here on assumes it.</div>
+</section>
+
+<section class="chapter" id="architecture">
+  <span class="chapter-num">CHAPTER 04</span>
+  <h2 class="chapter-title">Angular Architecture</h2>
+  <p class="chapter-intro">How the pieces from Chapter 1's vocabulary table actually fit together in a real file layout.</p>
+
+  <h4>NgModules (classic architecture)</h4>
+  <p>Historically, every Angular app was organized into <b>NgModules</b> — classes decorated with <code class="inline">@NgModule</code> that declare which components belong together, which other modules they need, and what gets bootstrapped.</p>
+  <div class="codewrap"><div class="bar"><span>app.module.ts</span></div><pre><code class="language-typescript">import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
+import { AppComponent } from './app.component';
+import { ProductCardComponent } from './product-card/product-card.component';
+
+@NgModule({
+  declarations: [        // components/directives/pipes that BELONG to this module
+    AppComponent,
+    ProductCardComponent
+  ],
+  imports: [              // other modules this module depends on
+    BrowserModule,
+    FormsModule
+  ],
+  providers: [],           // services registered at this module's scope
+  bootstrap: [AppComponent] // the root component to start rendering
+})
+export class AppModule { }</code></pre></div>
+
+  <div class="callout note"><span class="label">Modern Angular: Standalone by default</span>
+  Since Angular 17, new projects generated by the CLI use <b>standalone components</b> by default — components declare their own dependencies directly and there is no root <code class="inline">AppModule</code> at all. NgModules still work and you'll see them in the wild for years, so this tutorial teaches both — but writes final examples in the modern standalone style. See Chapter 19 for a full treatment.</div>
+
+  <h4>The Angular compiler pipeline (what actually happens when you run <code class="inline">ng serve</code>)</h4>
+  <ol>
+    <li><b>TypeScript → JavaScript:</b> the TS compiler transpiles all <code class="inline">.ts</code> files.</li>
+    <li><b>Ahead-of-Time (AOT) compilation:</b> Angular compiles your HTML templates into efficient JavaScript render functions <i>before</i> the browser ever sees them (this is why templates can catch some type errors at build time).</li>
+    <li><b>Bundling:</b> esbuild/webpack (depending on CLI version) bundles everything into a handful of optimized JS files.</li>
+    <li><b>Dev server:</b> serves the bundle with live-reload on file changes.</li>
+  </ol>
+
+  <h4>Folder structure of a growing app</h4>
+  <div class="output-box">src/app/
+├── core/                     # singleton services, guards, interceptors (imported once)
+│   ├── services/
+│   ├── guards/
+│   └── interceptors/
+├── shared/                   # reusable components/pipes/directives used everywhere
+│   ├── components/
+│   ├── pipes/
+│   └── directives/
+├── features/                 # one folder per feature/page area
+│   ├── products/
+│   │   ├── product-list/
+│   │   ├── product-detail/
+│   │   └── product.service.ts
+│   └── auth/
+│       ├── login/
+│       └── auth.service.ts
+├── models/                   # shared TypeScript interfaces
+├── app.component.ts
+├── app.routes.ts
+└── app.config.ts</div>
+</section>
+
+<section class="chapter" id="first-app">
+  <span class="chapter-num">CHAPTER 05</span>
+  <h2 class="chapter-title">Your First App — Anatomy of a Component</h2>
+  <p class="chapter-intro">Let's build the smallest possible real component and understand every single line.</p>
+
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng generate component greeting
+# creates: greeting.component.ts, .html, .css, .spec.ts</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>greeting.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-greeting',            // the custom HTML tag this component becomes
+  standalone: true,                     // modern Angular: no NgModule needed
+  imports: [],                          // other standalone components/directives/pipes used in the template
+  templateUrl: './greeting.component.html',
+  styleUrl: './greeting.component.css'
+})
+export class GreetingComponent {
+  userName: string = 'Aditya';          // a plain class property — the "component state"
+
+  changeName(): void {                  // a plain class method — the "component logic"
+    this.userName = 'Priya';
+  }
+}</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>greeting.component.html</span></div><pre><code class="language-html">&lt;h2&gt;Hello, {{ userName }}!&lt;/h2&gt;
+&lt;button (click)="changeName()"&gt;Switch user&lt;/button&gt;</code></pre></div>
+
+  <p>Use it inside another component's template, exactly like a native HTML tag:</p>
+  <div class="codewrap"><div class="bar"><span>app.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { GreetingComponent } from './greeting/greeting.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [GreetingComponent],   // must import a standalone component to use its selector
+  template: `&lt;app-greeting&gt;&lt;/app-greeting&gt;`
+})
+export class AppComponent {}</code></pre></div>
+
+  <div class="output-tag">Rendered output (browser)</div>
+  <div class="output-box">Hello, Aditya!
+[ Switch user ]
+
+— after clicking the button —
+
+Hello, Priya!
+[ Switch user ]</div>
+
+  <p>What just happened, piece by piece:</p>
+  <table>
+    <tr><th>Piece</th><th>Role</th></tr>
+    <tr><td><code class="inline">@Component({...})</code></td><td>Decorator that turns a plain class into an Angular component and attaches config metadata</td></tr>
+    <tr><td><code class="inline">selector</code></td><td>The custom tag name (<code class="inline">&lt;app-greeting&gt;</code>) usable in any template</td></tr>
+    <tr><td><code class="inline">templateUrl</code> / <code class="inline">template</code></td><td>External file vs inline string for the HTML view</td></tr>
+    <tr><td><code class="inline">styleUrl</code> / <code class="inline">styles</code></td><td>CSS scoped ONLY to this component by default (view encapsulation)</td></tr>
+    <tr><td><code class="inline">{{ userName }}</code></td><td>Interpolation — inserts a class property's value into the DOM</td></tr>
+    <tr><td><code class="inline">(click)="changeName()"</code></td><td>Event binding — calls a class method when the DOM event fires</td></tr>
+  </table>
+
+  <div class="callout note"><span class="label">Style encapsulation</span>
+  By default Angular scopes each component's CSS so it can't leak out or be leaked into — <code class="inline">h2 { color: red; }</code> inside <code class="inline">greeting.component.css</code> only affects that component's own <code class="inline">&lt;h2&gt;</code>. This is controlled by <code class="inline">encapsulation: ViewEncapsulation.Emulated</code> (the default), which Angular implements by attaching unique auto-generated attributes to your elements.</div>
+</section>
+
+<section class="chapter" id="components">
+  <span class="chapter-num">CHAPTER 06</span>
+  <h2 class="chapter-title">Components In Depth</h2>
+  <p class="chapter-intro">Inline vs external templates, view encapsulation modes, host bindings, and how the CLI's generated file set fits together.</p>
+
+  <h4>Inline templates and styles</h4>
+  <div class="codewrap"><div class="bar"><span>badge.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-badge',
+  standalone: true,
+  template: `&lt;span class="badge"&gt;{{ label }}&lt;/span&gt;`,
+  styles: [`
+    .badge { background: #1f6f5c; color: #fff; padding: 2px 8px; border-radius: 10px; }
+  `]
+})
+export class BadgeComponent {
+  label = 'New';
+}</code></pre></div>
+  <p>Use inline templates/styles for tiny components (a handful of lines); switch to <code class="inline">templateUrl</code>/<code class="inline">styleUrl</code> the moment a template grows past ~15 lines — it keeps files readable and gives you HTML syntax highlighting.</p>
+
+  <h4>ViewEncapsulation modes</h4>
+  <div class="codewrap"><div class="bar"><span>example</span></div><pre><code class="language-typescript">import { Component, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-card',
+  standalone: true,
+  templateUrl: './card.component.html',
+  styleUrl: './card.component.css',
+  encapsulation: ViewEncapsulation.None   // styles become GLOBAL — use sparingly
+})
+export class CardComponent {}</code></pre></div>
+  <table>
+    <tr><th>Mode</th><th>Behaviour</th></tr>
+    <tr><td><code class="inline">Emulated</code> (default)</td><td>Styles scoped to this component only, via generated attributes. Safe default.</td></tr>
+    <tr><td><code class="inline">None</code></td><td>Styles become global CSS — leaks in and out. Use only for deliberate global overrides.</td></tr>
+    <tr><td><code class="inline">ShadowDom</code></td><td>Uses the browser's real Shadow DOM for true isolation. Stronger but has quirks with global CSS frameworks.</td></tr>
+  </table>
+
+  <h4>Host bindings & host listeners</h4>
+  <p>A component/directive can bind properties and listen to events on its OWN host element (the tag it's placed on), without touching the template.</p>
+  <div class="codewrap"><div class="bar"><span>example</span></div><pre><code class="language-typescript">import { Component, HostBinding, HostListener } from '@angular/core';
+
+@Component({
+  selector: 'app-hoverable',
+  standalone: true,
+  template: `Hover me`
+})
+export class HoverableComponent {
+  @HostBinding('class.active') isActive = false;   // toggles a class on <app-hoverable> itself
+
+  @HostListener('mouseenter') onEnter() { this.isActive = true; }
+  @HostListener('mouseleave') onLeave() { this.isActive = false; }
+}</code></pre></div>
+
+  <h4>Nesting components — a real example</h4>
+  <div class="codewrap"><div class="bar"><span>product-list.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { ProductCardComponent } from '../product-card/product-card.component';
+
+interface Product { id: number; name: string; price: number; }
+
+@Component({
+  selector: 'app-product-list',
+  standalone: true,
+  imports: [ProductCardComponent],
+  template: `
+    &lt;h2&gt;Products&lt;/h2&gt;
+    &lt;div class="grid"&gt;
+      &lt;app-product-card *ngFor="let p of products" [product]="p"&gt;&lt;/app-product-card&gt;
+    &lt;/div&gt;
+  `
+})
+export class ProductListComponent {
+  products: Product[] = [
+    { id: 1, name: 'Keyboard', price: 1999 },
+    { id: 2, name: 'Mouse', price: 799 }
+  ];
+}</code></pre></div>
+  <div class="callout warn"><span class="label">Note</span> This template uses <code class="inline">*ngFor</code>, covered fully in Chapter 8 — and requires importing <code class="inline">CommonModule</code> in a standalone component's <code class="inline">imports</code> array. Full working version appears in that chapter.</div>
+</section>
+
+<section class="chapter" id="binding">
+  <span class="chapter-num">CHAPTER 07</span>
+  <h2 class="chapter-title">Templates & Data Binding</h2>
+  <p class="chapter-intro">The four flavors of binding are the absolute core of Angular templates: interpolation, property binding, event binding, and two-way binding.</p>
+
+  <h4>1. Interpolation — <code class="inline">{{ expression }}</code></h4>
+  <p>Inserts the string result of a TypeScript expression into text content. The expression can be any simple JS/TS expression (no assignments, no <code class="inline">if</code> statements — use the ternary operator instead).</p>
+  <div class="codewrap"><div class="bar"><span>example.component.html</span></div><pre><code class="language-html">&lt;h1&gt;{{ title }}&lt;/h1&gt;
+&lt;p&gt;Total: {{ price * quantity }}&lt;/p&gt;
+&lt;p&gt;{{ isLoggedIn ? 'Welcome back' : 'Please log in' }}&lt;/p&gt;
+&lt;p&gt;{{ getFormattedDate() }}&lt;/p&gt;   &lt;!-- can call a method too --&gt;</code></pre></div>
+
+  <h4>2. Property binding — <code class="inline">[property]="expression"</code></h4>
+  <p>Sets a DOM element property (not an HTML attribute — an important distinction) from a component value.</p>
+  <div class="codewrap"><div class="bar"><span>example.component.html</span></div><pre><code class="language-html">&lt;img [src]="imageUrl" [alt]="imageAlt"&gt;
+&lt;button [disabled]="isSaving"&gt;Save&lt;/button&gt;
+&lt;div [class.highlight]="isSelected"&gt;Item&lt;/div&gt;
+&lt;div [style.color]="isError ? 'red' : 'black'"&gt;Status&lt;/div&gt;
+
+&lt;!-- Passing data into a CHILD component's @Input --&gt;
+&lt;app-product-card [product]="selectedProduct"&gt;&lt;/app-product-card&gt;</code></pre></div>
+  <div class="callout note"><span class="label">Attribute vs Property</span>
+  <code class="inline">src="{{imageUrl}}"</code> and <code class="inline">[src]="imageUrl"</code> often look interchangeable but aren't — the bracket form binds the live DOM property (correct, reactive), while string interpolation in an attribute works for simple text but not for booleans/objects. Prefer <code class="inline">[property]</code> syntax for anything non-trivial. Use <code class="inline">[attr.colspan]="n"</code> specifically when you need to set an HTML attribute that has no matching DOM property.</div>
+
+  <h4>3. Event binding — <code class="inline">(event)="handler($event)"</code></h4>
+  <div class="codewrap"><div class="bar"><span>example.component.html</span></div><pre><code class="language-html">&lt;button (click)="save()"&gt;Save&lt;/button&gt;
+&lt;input (input)="onInputChange($event)"&gt;
+&lt;form (submit)="onSubmit($event)"&gt;...&lt;/form&gt;
+&lt;div (mouseenter)="highlight = true" (mouseleave)="highlight = false"&gt;Hover&lt;/div&gt;
+
+&lt;!-- Listening to a CHILD component's custom @Output event --&gt;
+&lt;app-product-card (addToCart)="handleAddToCart($event)"&gt;&lt;/app-product-card&gt;</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>example.component.ts</span></div><pre><code class="language-typescript">onInputChange(event: Event): void {
+  const value = (event.target as HTMLInputElement).value;
+  console.log(value);
+}</code></pre></div>
+
+  <h4>4. Two-way binding — <code class="inline">[(ngModel)]="property"</code></h4>
+  <p>Syntactic sugar combining property binding + event binding into one: the "banana in a box" syntax <code class="inline">[()]</code>. Requires importing <code class="inline">FormsModule</code>.</p>
+  <div class="codewrap"><div class="bar"><span>example.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-search',
+  standalone: true,
+  imports: [FormsModule],
+  template: `
+    &lt;input [(ngModel)]="searchTerm" placeholder="Search..."&gt;
+    &lt;p&gt;You typed: {{ searchTerm }}&lt;/p&gt;
+  `
+})
+export class SearchComponent {
+  searchTerm = '';
+}</code></pre></div>
+  <p>Under the hood <code class="inline">[(ngModel)]="searchTerm"</code> expands to <code class="inline">[ngModel]="searchTerm" (ngModelChange)="searchTerm = $event"</code> — you can build your own two-way bindable properties on custom components using this exact <code class="inline">@Input() x</code> + <code class="inline">@Output() xChange</code> naming convention.</p>
+
+  <div class="output-tag">Rendered output</div>
+  <div class="output-box">[ Search... ]  ← type "laptop"
+You typed: laptop</div>
+
+  <h4>Template reference variables — <code class="inline">#var</code></h4>
+  <p>Gives you a handle on a DOM element (or directive/component) directly inside the template, without going through the class.</p>
+  <div class="codewrap"><div class="bar"><span>example.component.html</span></div><pre><code class="language-html">&lt;input #emailBox type="email"&gt;
+&lt;button (click)="submitEmail(emailBox.value)"&gt;Submit&lt;/button&gt;</code></pre></div>
+</section>
+
+<section class="chapter" id="directives">
+  <span class="chapter-num">CHAPTER 08</span>
+  <h2 class="chapter-title">Directives</h2>
+  <p class="chapter-intro">Directives attach behavior to DOM elements. There are three kinds: <b>components</b> (directives with a template — you've already been writing these), <b>structural directives</b> (change the DOM layout by adding/removing elements), and <b>attribute directives</b> (change appearance/behavior of an existing element).</p>
+
+  <h4>Structural directives</h4>
+  <p><code class="inline">*ngIf</code> — conditionally render an element:</p>
+  <div class="codewrap"><div class="bar"><span>template.html</span></div><pre><code class="language-html">&lt;p *ngIf="isLoggedIn"&gt;Welcome back!&lt;/p&gt;
+&lt;p *ngIf="!isLoggedIn; else loginBlock"&gt;Please log in&lt;/p&gt;
+&lt;ng-template #loginBlock&gt;
+  &lt;button&gt;Log in&lt;/button&gt;
+&lt;/ng-template&gt;</code></pre></div>
+
+  <p><code class="inline">*ngFor</code> — repeat an element for each item in a collection:</p>
+  <div class="codewrap"><div class="bar"><span>template.html</span></div><pre><code class="language-html">&lt;ul&gt;
+  &lt;li *ngFor="let product of products; let i = index; trackBy: trackById"&gt;
+    {{ i + 1 }}. {{ product.name }} — ₹{{ product.price }}
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>component.ts</span></div><pre><code class="language-typescript">trackById(index: number, product: Product): number {
+  return product.id;   // tells Angular how to identify items → avoids re-rendering the whole list on change
+}</code></pre></div>
+  <div class="callout warn"><span class="label">Always use trackBy on real lists</span>
+  Without <code class="inline">trackBy</code>, Angular destroys and recreates every DOM node whenever the array reference changes (even for a tiny edit), which is slow and loses things like input focus/animation state. <code class="inline">trackBy</code> tells Angular "this row IS this item" via a stable id, so it can patch instead of rebuild.</div>
+
+  <p><code class="inline">*ngSwitch</code> — like a switch/case for the template:</p>
+  <div class="codewrap"><div class="bar"><span>template.html</span></div><pre><code class="language-html">&lt;div [ngSwitch]="orderStatus"&gt;
+  &lt;p *ngSwitchCase="'pending'"&gt;Your order is pending.&lt;/p&gt;
+  &lt;p *ngSwitchCase="'shipped'"&gt;Your order has shipped!&lt;/p&gt;
+  &lt;p *ngSwitchDefault&gt;Status unknown.&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+
+  <h4>The modern control-flow syntax (Angular 17+) <span class="badge new">New</span></h4>
+  <p>Angular 17 introduced a new built-in template syntax that replaces <code class="inline">*ngIf</code>/<code class="inline">*ngFor</code>/<code class="inline">*ngSwitch</code> — faster, no imports needed, and reads more naturally:</p>
+  <div class="codewrap"><div class="bar"><span>template.html</span></div><pre><code class="language-html">@if (isLoggedIn) {
+  &lt;p&gt;Welcome back!&lt;/p&gt;
+} @else {
+  &lt;button&gt;Log in&lt;/button&gt;
+}
+
+@for (product of products; track product.id) {
+  &lt;li&gt;{{ product.name }} — ₹{{ product.price }}&lt;/li&gt;
+} @empty {
+  &lt;li&gt;No products found.&lt;/li&gt;
+}
+
+@switch (orderStatus) {
+  @case ('pending') { &lt;p&gt;Pending&lt;/p&gt; }
+  @case ('shipped') { &lt;p&gt;Shipped&lt;/p&gt; }
+  @default { &lt;p&gt;Unknown&lt;/p&gt; }
+}</code></pre></div>
+  <div class="callout note"><span class="label">Which to use?</span>
+  For any new project on Angular 17+, prefer <code class="inline">@if</code>/<code class="inline">@for</code>/<code class="inline">@switch</code> — they're built into the compiler (no <code class="inline">CommonModule</code> import needed), and <code class="inline">@for</code> requires you to specify <code class="inline">track</code> explicitly, so you can never forget the trackBy performance win. You will still see <code class="inline">*ngIf</code>/<code class="inline">*ngFor</code> constantly in existing codebases and tutorials, so know both.</div>
+
+  <h4>Attribute directives</h4>
+  <div class="codewrap"><div class="bar"><span>template.html</span></div><pre><code class="language-html">&lt;div [ngClass]="{ active: isActive, disabled: isDisabled }"&gt;Card&lt;/div&gt;
+&lt;div [ngStyle]="{ 'color': textColor, 'font-weight': isBold ? 'bold' : 'normal' }"&gt;Text&lt;/div&gt;</code></pre></div>
+
+  <h4>Building a custom attribute directive</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng generate directive shared/highlight</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>highlight.directive.ts</span></div><pre><code class="language-typescript">import { Directive, ElementRef, HostListener, Input } from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]',   // used as an attribute: <p appHighlight>
+  standalone: true
+})
+export class HighlightDirective {
+  @Input('appHighlight') highlightColor = 'yellow';   // allows [appHighlight]="'orange'"
+
+  constructor(private el: ElementRef<HTMLElement>) {}
+
+  @HostListener('mouseenter') onMouseEnter() {
+    this.el.nativeElement.style.backgroundColor = this.highlightColor;
+  }
+  @HostListener('mouseleave') onMouseLeave() {
+    this.el.nativeElement.style.backgroundColor = '';
+  }
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>usage.html</span></div><pre><code class="language-html">&lt;p appHighlight&gt;Hover to highlight yellow&lt;/p&gt;
+&lt;p [appHighlight]="'lightgreen'"&gt;Hover to highlight green&lt;/p&gt;</code></pre></div>
+</section>
+
+<section class="chapter" id="pipes">
+  <span class="chapter-num">CHAPTER 09</span>
+  <h2 class="chapter-title">Pipes</h2>
+  <p class="chapter-intro">A pipe is a simple, reusable function you use directly inside a template with the <code class="inline">|</code> symbol to transform how a value is displayed — without changing the underlying data.</p>
+
+  <h4>Built-in pipes</h4>
+  <div class="codewrap"><div class="bar"><span>template.html</span></div><pre><code class="language-html">{{ 'hello world' | uppercase }}          &lt;!-- HELLO WORLD --&gt;
+{{ 'HELLO WORLD' | lowercase }}          &lt;!-- hello world --&gt;
+{{ 'hello world' | titlecase }}          &lt;!-- Hello World --&gt;
+{{ price | currency:'INR':'symbol' }}    &lt;!-- ₹1,999.00 --&gt;
+{{ today | date:'dd MMM yyyy' }}         &lt;!-- 18 Jul 2026 --&gt;
+{{ 0.256 | percent:'1.0-2' }}            &lt;!-- 25.6% --&gt;
+{{ pi | number:'1.2-2' }}                &lt;!-- 3.14 --&gt;
+{{ userObject | json }}                  &lt;!-- pretty-printed JSON, great for debugging --&gt;
+
+&lt;!-- chaining pipes --&gt;
+{{ productName | lowercase | titlecase }}
+
+&lt;!-- passing multiple params --&gt;
+{{ longText | slice:0:100 }}...</code></pre></div>
+
+  <h4>The <code class="inline">async</code> pipe — very important</h4>
+  <p>Automatically subscribes to an Observable or Promise, unwraps its emitted value for display, AND automatically unsubscribes when the component is destroyed (preventing memory leaks). This is the idiomatic way to display Observable data in templates.</p>
+  <div class="codewrap"><div class="bar"><span>component.ts</span></div><pre><code class="language-typescript">import { Observable } from 'rxjs';
+
+export class ProductListComponent {
+  products$: Observable<Product[]>;   // convention: trailing $ marks an Observable
+
+  constructor(private productService: ProductService) {
+    this.products$ = this.productService.getAll();   // just assign, don't .subscribe() manually
+  }
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>component.html</span></div><pre><code class="language-html">@for (product of (products$ | async); track product.id) {
+  &lt;li&gt;{{ product.name }}&lt;/li&gt;
+}</code></pre></div>
+
+  <h4>Building a custom pipe</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng generate pipe shared/truncate</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>truncate.pipe.ts</span></div><pre><code class="language-typescript">import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'truncate',
+  standalone: true
+})
+export class TruncatePipe implements PipeTransform {
+  transform(value: string, limit: number = 20, suffix: string = '...'): string {
+    if (!value) return '';
+    return value.length > limit ? value.substring(0, limit) + suffix : value;
+  }
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>usage.html</span></div><pre><code class="language-html">&lt;p&gt;{{ product.description | truncate:50 }}&lt;/p&gt;</code></pre></div>
+
+  <div class="callout warn"><span class="label">Pure vs impure pipes</span>
+  By default pipes are <b>pure</b> — Angular re-runs them only when the input reference changes, which is fast but means mutating an array in place (<code class="inline">arr.push(x)</code>) won't trigger a pipe like a custom filter pipe to re-run. Set <code class="inline">@Pipe({ name: 'x', pure: false })</code> to re-run on every change-detection cycle instead (correct but noticeably slower) — prefer creating a new array/object reference over impure pipes wherever possible.</div>
+</section>
+
+<section class="chapter" id="lifecycle">
+  <span class="chapter-num">CHAPTER 10</span>
+  <h2 class="chapter-title">Lifecycle Hooks</h2>
+  <p class="chapter-intro">Every Angular component/directive goes through a predictable sequence of moments from creation to destruction. You can "hook into" any of them by implementing the matching interface.</p>
+
+  <table>
+    <tr><th>Hook</th><th>Fires</th><th>Typical use</th></tr>
+    <tr><td><code class="inline">ngOnChanges</code></td><td>Before ngOnInit, and every time an <code class="inline">@Input()</code> value changes</td><td>React to input changes from parent</td></tr>
+    <tr><td><code class="inline">ngOnInit</code></td><td>Once, after the first ngOnChanges</td><td>Initial data fetch, setup — the most commonly used hook</td></tr>
+    <tr><td><code class="inline">ngDoCheck</code></td><td>Every change detection run</td><td>Custom change detection (rare, expensive)</td></tr>
+    <tr><td><code class="inline">ngAfterContentInit</code></td><td>Once, after content projected via <code class="inline">&lt;ng-content&gt;</code> is initialized</td><td>Working with projected content</td></tr>
+    <tr><td><code class="inline">ngAfterViewInit</code></td><td>Once, after the component's own view (and children) is fully initialized</td><td>DOM measurements, 3rd-party library init, ViewChild access</td></tr>
+    <tr><td><code class="inline">ngOnDestroy</code></td><td>Just before Angular destroys the component</td><td>Unsubscribe from Observables, clear timers/intervals — <b>critical for avoiding memory leaks</b></td></tr>
+  </table>
+
+  <div class="codewrap"><div class="bar"><span>timer.component.ts</span></div><pre><code class="language-typescript">import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-timer',
+  standalone: true,
+  template: `&lt;p&gt;Elapsed: {{ seconds }}s&lt;/p&gt;`
+})
+export class TimerComponent implements OnInit, OnDestroy, OnChanges {
+  @Input() label!: string;
+  seconds = 0;
+  private intervalId: any;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    console.log('label changed to', changes['label']?.currentValue);
+  }
+
+  ngOnInit(): void {
+    this.intervalId = setInterval(() => this.seconds++, 1000);
+    console.log('Timer started');
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.intervalId);   // MUST clean up, or the timer keeps running after the component is gone
+    console.log('Timer stopped, cleaned up');
+  }
+}</code></pre></div>
+
+  <div class="output-tag">Console output timeline</div>
+  <div class="output-box">label changed to Timer A     ← ngOnChanges (before init)
+Timer started                ← ngOnInit
+... component removed from screen (e.g. by *ngIf or navigation) ...
+Timer stopped, cleaned up    ← ngOnDestroy</div>
+
+  <div class="callout warn"><span class="label">The #1 source of Angular memory leaks</span>
+  Subscribing to an Observable inside <code class="inline">ngOnInit</code> with <code class="inline">.subscribe()</code> without ever unsubscribing keeps that subscription (and everything it references) alive forever, even after the component is destroyed. Fix it with the <code class="inline">async</code> pipe (auto-unsubscribes), the <code class="inline">takeUntilDestroyed()</code> RxJS operator (modern), or manually storing subscriptions and calling <code class="inline">.unsubscribe()</code> in <code class="inline">ngOnDestroy</code>. Full pattern in Chapter 13.</div>
+</section>
+
+<section class="chapter" id="communication">
+  <span class="chapter-num">CHAPTER 11</span>
+  <h2 class="chapter-title">Component Communication</h2>
+  <p class="chapter-intro">Four ways components talk to each other: @Input (parent→child), @Output (child→parent), template reference variables / @ViewChild (parent reaching into child), and shared services (any↔any, covered in Ch. 12).</p>
+
+  <h4>@Input() — parent passes data down</h4>
+  <div class="codewrap"><div class="bar"><span>product-card.component.ts</span></div><pre><code class="language-typescript">import { Component, Input } from '@angular/core';
+
+export interface Product { id: number; name: string; price: number; }
+
+@Component({
+  selector: 'app-product-card',
+  standalone: true,
+  template: `
+    &lt;div class="card"&gt;
+      &lt;h4&gt;{{ product.name }}&lt;/h4&gt;
+      &lt;p&gt;₹{{ product.price }}&lt;/p&gt;
+    &lt;/div&gt;
+  `
+})
+export class ProductCardComponent {
+  @Input({ required: true }) product!: Product;   // 'required' forces callers to pass it — compile-time enforced
+  @Input() showDiscount: boolean = false;          // optional input with a default
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>parent.component.html</span></div><pre><code class="language-html">&lt;app-product-card [product]="selectedProduct" [showDiscount]="true"&gt;&lt;/app-product-card&gt;</code></pre></div>
+
+  <h4>@Output() — child sends events up</h4>
+  <div class="codewrap"><div class="bar"><span>product-card.component.ts</span></div><pre><code class="language-typescript">import { Component, Input, Output, EventEmitter } from '@angular/core';
+
+@Component({ /* ... */ })
+export class ProductCardComponent {
+  @Input({ required: true }) product!: Product;
+  @Output() addToCart = new EventEmitter<Product>();   // emits a Product when triggered
+
+  onAddClick(): void {
+    this.addToCart.emit(this.product);
+  }
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>product-card.component.html</span></div><pre><code class="language-html">&lt;button (click)="onAddClick()"&gt;Add to cart&lt;/button&gt;</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>parent.component.ts</span></div><pre><code class="language-typescript">export class ProductListComponent {
+  cart: Product[] = [];
+  handleAddToCart(product: Product): void {
+    this.cart.push(product);
+  }
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>parent.component.html</span></div><pre><code class="language-html">&lt;app-product-card [product]="p" (addToCart)="handleAddToCart($event)"&gt;&lt;/app-product-card&gt;</code></pre></div>
+
+  <h4>@ViewChild — parent reaches directly into a child</h4>
+  <p>Gives the parent a direct reference to a child component instance, a DOM element, or a directive — available after <code class="inline">ngAfterViewInit</code>.</p>
+  <div class="codewrap"><div class="bar"><span>parent.component.ts</span></div><pre><code class="language-typescript">import { Component, ViewChild, AfterViewInit, ElementRef } from '@angular/core';
+import { TimerComponent } from '../timer/timer.component';
+
+@Component({
+  selector: 'app-parent',
+  standalone: true,
+  imports: [TimerComponent],
+  template: `
+    &lt;app-timer #timerRef label="Main"&gt;&lt;/app-timer&gt;
+    &lt;input #emailInput&gt;
+    &lt;button (click)="focusEmail()"&gt;Focus email&lt;/button&gt;
+  `
+})
+export class ParentComponent implements AfterViewInit {
+  @ViewChild(TimerComponent) timer!: TimerComponent;      // by component type
+  @ViewChild('emailInput') emailInputRef!: ElementRef<HTMLInputElement>;  // by template ref var
+
+  ngAfterViewInit(): void {
+    console.log(this.timer.seconds);   // can now access the child's public properties/methods
+  }
+
+  focusEmail(): void {
+    this.emailInputRef.nativeElement.focus();
+  }
+}</code></pre></div>
+
+  <h4>Content projection — <code class="inline">&lt;ng-content&gt;</code></h4>
+  <p>Lets a component accept arbitrary markup from its caller and render it in a designated slot — like React's <code class="inline">children</code>.</p>
+  <div class="codewrap"><div class="bar"><span>panel.component.ts</span></div><pre><code class="language-typescript">@Component({
+  selector: 'app-panel',
+  standalone: true,
+  template: `
+    &lt;div class="panel"&gt;
+      &lt;header&gt;&lt;ng-content select="[panel-title]"&gt;&lt;/ng-content&gt;&lt;/header&gt;
+      &lt;section&gt;&lt;ng-content&gt;&lt;/ng-content&gt;&lt;/section&gt;
+    &lt;/div&gt;
+  `
+})
+export class PanelComponent {}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>usage.html</span></div><pre><code class="language-html">&lt;app-panel&gt;
+  &lt;h3 panel-title&gt;Order Summary&lt;/h3&gt;
+  &lt;p&gt;3 items — ₹4,997&lt;/p&gt;
+&lt;/app-panel&gt;</code></pre></div>
+</section>
+
+<section class="chapter" id="di">
+  <span class="chapter-num">CHAPTER 12</span>
+  <h2 class="chapter-title">Services & Dependency Injection</h2>
+  <p class="chapter-intro">A <b>service</b> is a plain class for logic/data that shouldn't live in a component (API calls, shared state, utility logic). <b>Dependency Injection (DI)</b> is how Angular supplies a working instance of that service to any class that asks for it, instead of that class having to construct it manually.</p>
+
+  <h4>Creating and providing a service</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng generate service features/products/product</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>product.service.ts</span></div><pre><code class="language-typescript">import { Injectable } from '@angular/core';
+
+export interface Product { id: number; name: string; price: number; }
+
+@Injectable({
+  providedIn: 'root'   // registers this service as a SINGLETON at the app level (tree-shakable)
+})
+export class ProductService {
+  private products: Product[] = [
+    { id: 1, name: 'Keyboard', price: 1999 },
+    { id: 2, name: 'Mouse', price: 799 }
+  ];
+
+  getAll(): Product[] {
+    return this.products;
+  }
+
+  getById(id: number): Product | undefined {
+    return this.products.find(p => p.id === id);
+  }
+
+  add(product: Product): void {
+    this.products.push(product);
+  }
+}</code></pre></div>
+
+  <h4>Injecting it into a component</h4>
+  <div class="codewrap"><div class="bar"><span>product-list.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { ProductService, Product } from './product.service';
+
+@Component({
+  selector: 'app-product-list',
+  standalone: true,
+  template: `&lt;li *ngFor="let p of products"&gt;{{ p.name }}&lt;/li&gt;`
+})
+export class ProductListComponent {
+  products: Product[];
+
+  // constructor injection — Angular sees the type ProductService and supplies an instance automatically
+  constructor(private productService: ProductService) {
+    this.products = this.productService.getAll();
+  }
+}</code></pre></div>
+
+  <p>Modern Angular also offers a functional <code class="inline">inject()</code> alternative to constructor injection, handy outside constructors (e.g. in route guards, resolvers):</p>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">import { inject } from '@angular/core';
+
+export class ProductListComponent {
+  private productService = inject(ProductService);   // same effect, different syntax
+  products = this.productService.getAll();
+}</code></pre></div>
+
+  <h4>How DI resolves a dependency — the injector tree</h4>
+  <p>Angular maintains a hierarchical tree of "injectors." When a class asks for a service, Angular walks UP the tree from where the class lives, looking for a provider, and uses the first one found.</p>
+  <table>
+    <tr><th>Provided in</th><th>Scope / lifetime</th></tr>
+    <tr><td><code class="inline">providedIn: 'root'</code></td><td>One single instance for the entire app (the common default)</td></tr>
+    <tr><td><code class="inline">providers: [MyService]</code> in a specific <code class="inline">@Component</code></td><td>A NEW instance is created for that component and every descendant — great for isolating per-feature state</td></tr>
+    <tr><td><code class="inline">providedIn: 'platform'</code></td><td>Shared across multiple Angular apps on the same page (rare)</td></tr>
+  </table>
+  <div class="codewrap"><div class="bar"><span>example: component-scoped service</span></div><pre><code class="language-typescript">@Component({
+  selector: 'app-shopping-cart',
+  standalone: true,
+  providers: [CartService],   // fresh CartService instance per <app-shopping-cart>, not app-wide
+  template: `...`
+})
+export class ShoppingCartComponent {
+  constructor(private cart: CartService) {}
+}</code></pre></div>
+
+  <h4>Injection tokens (for non-class values)</h4>
+  <p>DI isn't limited to classes — you can inject configuration objects, strings, or functions using an <code class="inline">InjectionToken</code>.</p>
+  <div class="codewrap"><div class="bar"><span>app.config.ts</span></div><pre><code class="language-typescript">import { InjectionToken } from '@angular/core';
+
+export interface AppConfig { apiUrl: string; }
+export const APP_CONFIG = new InjectionToken<AppConfig>('app.config');
+
+// registered in app.config.ts providers array:
+// { provide: APP_CONFIG, useValue: { apiUrl: 'https://api.example.com' } }</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>usage.ts</span></div><pre><code class="language-typescript">constructor(@Inject(APP_CONFIG) private config: AppConfig) {
+  console.log(this.config.apiUrl);
+}</code></pre></div>
+</section>
+
+<section class="chapter" id="rxjs">
+  <span class="chapter-num">CHAPTER 13</span>
+  <h2 class="chapter-title">Observables & RxJS</h2>
+  <p class="chapter-intro">Angular's HTTP client, reactive forms, and router are all built on <b>RxJS</b> — a library for composing asynchronous, event-based programs using Observable sequences. This is the part of Angular that trips up the most beginners, so we go slow.</p>
+
+  <h4>Observable vs Promise</h4>
+  <table>
+    <tr><th></th><th>Promise</th><th>Observable</th></tr>
+    <tr><td>Values</td><td>Resolves exactly once</td><td>Can emit zero, one, or many values over time</td></tr>
+    <tr><td>Execution</td><td>Eager — starts immediately when created</td><td>Lazy — does nothing until you <code class="inline">.subscribe()</code></td></tr>
+    <tr><td>Cancellation</td><td>Not cancellable</td><td>Cancellable via <code class="inline">.unsubscribe()</code></td></tr>
+    <tr><td>Operators</td><td>.then/.catch chaining</td><td>Dozens of composable operators: map, filter, debounce, switchMap...</td></tr>
+  </table>
+
+  <h4>Creating and subscribing</h4>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">import { Observable } from 'rxjs';
+
+const numbers$ = new Observable<number>(subscriber => {
+  subscriber.next(1);
+  subscriber.next(2);
+  subscriber.next(3);
+  subscriber.complete();
+});
+
+const subscription = numbers$.subscribe({
+  next: (value) => console.log('Got:', value),
+  error: (err) => console.error('Error:', err),
+  complete: () => console.log('Done')
+});
+
+// later, e.g. in ngOnDestroy:
+subscription.unsubscribe();</code></pre></div>
+  <div class="output-tag">Console output</div>
+  <div class="output-box">Got: 1
+Got: 2
+Got: 3
+Done</div>
+
+  <h4>Subjects — Observables you can push values into manually</h4>
+  <div class="codewrap"><div class="bar"><span>cart.service.ts</span></div><pre><code class="language-typescript">import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class CartService {
+  // BehaviorSubject: holds a CURRENT value, new subscribers get it immediately
+  private cartItems = new BehaviorSubject<Product[]>([]);
+  cartItems$: Observable<Product[]> = this.cartItems.asObservable();  // expose read-only stream
+
+  addItem(product: Product): void {
+    const current = this.cartItems.value;
+    this.cartItems.next([...current, product]);   // push a new value
+  }
+}</code></pre></div>
+  <p>Any component can now subscribe to <code class="inline">cartService.cartItems$</code> and automatically re-render whenever any other component calls <code class="inline">addItem()</code> — this is the classic "shared service as state" pattern, expanded on in Chapter 21.</p>
+  <table>
+    <tr><th>Subject type</th><th>Behavior</th></tr>
+    <tr><td><code class="inline">Subject</code></td><td>No initial value; new subscribers only get FUTURE emissions</td></tr>
+    <tr><td><code class="inline">BehaviorSubject</code></td><td>Requires an initial value; new subscribers immediately get the LATEST value</td></tr>
+    <tr><td><code class="inline">ReplaySubject</code></td><td>New subscribers get the last N emitted values replayed</td></tr>
+  </table>
+
+  <h4>Common operators (used with <code class="inline">.pipe()</code>)</h4>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">import { map, filter, debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
+import { of } from 'rxjs';
+
+searchInput$.pipe(
+  debounceTime(300),              // wait 300ms after the user stops typing
+  distinctUntilChanged(),         // ignore if the value didn't actually change
+  filter(term => term.length > 1),
+  switchMap(term => this.productService.search(term)),  // cancel previous in-flight request, start new
+  catchError(err => { console.error(err); return of([]); })  // recover from an error, keep the stream alive
+).subscribe(results => this.results = results);</code></pre></div>
+  <table>
+    <tr><th>Operator</th><th>What it does</th></tr>
+    <tr><td><code class="inline">map</code></td><td>Transforms each emitted value</td></tr>
+    <tr><td><code class="inline">filter</code></td><td>Only lets through values matching a condition</td></tr>
+    <tr><td><code class="inline">debounceTime(ms)</code></td><td>Waits for a pause in emissions before emitting — classic for search boxes</td></tr>
+    <tr><td><code class="inline">distinctUntilChanged</code></td><td>Skips consecutive duplicate values</td></tr>
+    <tr><td><code class="inline">switchMap</code></td><td>Maps to a new inner Observable, cancelling the previous one — ideal for "latest request wins" (search, typeahead)</td></tr>
+    <tr><td><code class="inline">mergeMap</code></td><td>Maps to a new inner Observable, runs all in parallel without cancelling</td></tr>
+    <tr><td><code class="inline">concatMap</code></td><td>Maps to a new inner Observable, queues them to run one after another in order</td></tr>
+    <tr><td><code class="inline">tap</code></td><td>Side-effect only (e.g. logging), passes the value through unchanged</td></tr>
+    <tr><td><code class="inline">catchError</code></td><td>Gracefully handle an error in the stream</td></tr>
+  </table>
+
+  <h4>Avoiding subscription leaks — the modern pattern</h4>
+  <div class="codewrap"><div class="bar"><span>component.ts</span></div><pre><code class="language-typescript">import { Component, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+export class LiveOrdersComponent {
+  private destroyRef = inject(DestroyRef);
+  private orderService = inject(OrderService);
+  orders: Order[] = [];
+
+  ngOnInit(): void {
+    this.orderService.orders$
+      .pipe(takeUntilDestroyed(this.destroyRef))   // auto-unsubscribes when component is destroyed
+      .subscribe(orders => this.orders = orders);
+  }
+}</code></pre></div>
+  <div class="callout note"><span class="label">Rule of thumb</span>
+  Prefer the <code class="inline">async</code> pipe in templates (Chapter 9) whenever possible — it needs zero manual cleanup. Reach for <code class="inline">takeUntilDestroyed()</code> or manual <code class="inline">.unsubscribe()</code> only when you must run logic in the class itself, not just display a value.</div>
+</section>
+
+<section class="chapter" id="http">
+  <span class="chapter-num">CHAPTER 14</span>
+  <h2 class="chapter-title">HTTP Client — Talking to a Backend</h2>
+  <p class="chapter-intro">Angular's <code class="inline">HttpClient</code> is how the frontend talks to a REST API. Every method returns an Observable, so everything from Chapter 13 applies directly.</p>
+
+  <h4>Providing HttpClient</h4>
+  <div class="codewrap"><div class="bar"><span>app.config.ts</span></div><pre><code class="language-typescript">import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { routes } from './app.routes';
+import { provideRouter } from '@angular/router';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor]))
+  ]
+};</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>main.ts</span></div><pre><code class="language-typescript">import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
+
+bootstrapApplication(AppComponent, appConfig);</code></pre></div>
+
+  <h4>A complete CRUD service</h4>
+  <div class="codewrap"><div class="bar"><span>product.service.ts</span></div><pre><code class="language-typescript">import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Product {
+  id?: number;
+  name: string;
+  price: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductService {
+  private http = inject(HttpClient);
+  private baseUrl = 'http://localhost:3000/api/products';
+
+  getAll(): Observable<Product[]> {
+    return this.http.get<Product[]>(this.baseUrl);
+  }
+
+  getById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.baseUrl}/${id}`);
+  }
+
+  create(product: Product): Observable<Product> {
+    return this.http.post<Product>(this.baseUrl, product);
+  }
+
+  update(id: number, changes: Partial<Product>): Observable<Product> {
+    return this.http.patch<Product>(`${this.baseUrl}/${id}`, changes);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+}</code></pre></div>
+
+  <h4>Using it from a component</h4>
+  <div class="codewrap"><div class="bar"><span>product-list.component.ts</span></div><pre><code class="language-typescript">import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ProductService, Product } from './product.service';
+
+@Component({
+  selector: 'app-product-list',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    @if (loading) {
+      &lt;p&gt;Loading...&lt;/p&gt;
+    } @else if (error) {
+      &lt;p class="error"&gt;{{ error }}&lt;/p&gt;
+    } @else {
+      @for (p of products; track p.id) {
+        &lt;li&gt;{{ p.name }} — ₹{{ p.price }}&lt;/li&gt;
+      }
+    }
+  `
+})
+export class ProductListComponent implements OnInit {
+  private productService = inject(ProductService);
+  products: Product[] = [];
+  loading = true;
+  error = '';
+
+  ngOnInit(): void {
+    this.productService.getAll().subscribe({
+      next: (data) => { this.products = data; this.loading = false; },
+      error: (err) => { this.error = 'Failed to load products.'; this.loading = false; }
+    });
+  }
+
+  addProduct(): void {
+    const newProduct: Product = { name: 'Webcam', price: 2499 };
+    this.productService.create(newProduct).subscribe(created => {
+      this.products.push(created);
+    });
+  }
+}</code></pre></div>
+
+  <div class="output-tag">Network tab (DevTools)</div>
+  <div class="output-box">GET  http://localhost:3000/api/products     → 200 OK
+[{ "id": 1, "name": "Keyboard", "price": 1999 }, { "id": 2, "name": "Mouse", "price": 799 }]
+
+POST http://localhost:3000/api/products     → 201 Created
+Request body:  { "name": "Webcam", "price": 2499 }
+Response body: { "id": 3, "name": "Webcam", "price": 2499 }</div>
+
+  <h4>Query params, headers, and typed error handling</h4>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">import { HttpParams, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { catchError, throwError } from 'rxjs';
+
+search(term: string, page: number): Observable<Product[]> {
+  const params = new HttpParams().set('q', term).set('page', page);
+  const headers = new HttpHeaders().set('X-Client', 'web');
+
+  return this.http.get<Product[]>(this.baseUrl, { params, headers }).pipe(
+    catchError((err: HttpErrorResponse) => {
+      console.error('Status:', err.status, err.message);
+      return throwError(() => new Error('Search failed, please try again.'));
+    })
+  );
+}</code></pre></div>
+</section>
+
+<section class="chapter" id="interceptors">
+  <span class="chapter-num">CHAPTER 15</span>
+  <h2 class="chapter-title">Interceptors & Authentication</h2>
+  <p class="chapter-intro">An HTTP interceptor sits between your app and the network, letting you inspect/modify every outgoing request and incoming response in one place — the standard spot for attaching auth tokens, logging, and global error handling.</p>
+
+  <h4>Functional interceptor (modern, Angular 15+)</h4>
+  <div class="codewrap"><div class="bar"><span>core/interceptors/auth.interceptor.ts</span></div><pre><code class="language-typescript">import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth = inject(AuthService);
+  const token = auth.getToken();
+
+  if (token) {
+    const cloned = req.clone({
+      setHeaders: { Authorization: `Bearer ${token}` }
+    });
+    return next(cloned);
+  }
+  return next(req);
+};</code></pre></div>
+  <p>Registered in <code class="inline">app.config.ts</code> via <code class="inline">provideHttpClient(withInterceptors([authInterceptor]))</code>, as shown in Chapter 14.</p>
+
+  <h4>Global error-handling interceptor</h4>
+  <div class="codewrap"><div class="bar"><span>core/interceptors/error.interceptor.ts</span></div><pre><code class="language-typescript">import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const router = inject(Router);
+  return next(req).pipe(
+    catchError(err => {
+      if (err.status === 401) {
+        router.navigate(['/login']);   // auto-redirect on expired/invalid session
+      }
+      return throwError(() => err);
+    })
+  );
+};</code></pre></div>
+
+  <h4>AuthService — token-based (JWT) login</h4>
+  <div class="codewrap"><div class="bar"><span>core/auth/auth.service.ts</span></div><pre><code class="language-typescript">import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs';
+
+interface LoginResponse { token: string; user: { id: number; name: string }; }
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private http = inject(HttpClient);
+  private readonly TOKEN_KEY = 'auth_token';
+
+  isLoggedIn = signal<boolean>(!!localStorage.getItem(this.TOKEN_KEY));
+
+  login(email: string, password: string) {
+    return this.http.post<LoginResponse>('/api/auth/login', { email, password }).pipe(
+      tap(res => {
+        localStorage.setItem(this.TOKEN_KEY, res.token);
+        this.isLoggedIn.set(true);
+      })
+    );
+  }
+
+  logout(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    this.isLoggedIn.set(false);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+}</code></pre></div>
+
+  <h4>Route guard — block pages unless logged in</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng generate guard core/auth/auth</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>core/auth/auth.guard.ts</span></div><pre><code class="language-typescript">import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from './auth.service';
+
+export const authGuard: CanActivateFn = (route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (auth.isLoggedIn()) {
+    return true;
+  }
+  router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
+  return false;
+};</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>app.routes.ts</span></div><pre><code class="language-typescript">export const routes: Routes = [
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] }
+];</code></pre></div>
+
+  <div class="callout warn"><span class="label">Security note</span>
+  Storing JWTs in <code class="inline">localStorage</code> is common in tutorials but is vulnerable to XSS — an httpOnly cookie set by the backend is more secure for production apps. This tutorial uses localStorage for simplicity; treat it as a teaching shortcut, not a production recommendation.</div>
+</section>
+
+<section class="chapter" id="forms-template">
+  <span class="chapter-num">CHAPTER 16</span>
+  <h2 class="chapter-title">Template-Driven Forms</h2>
+  <p class="chapter-intro">Angular offers two form systems. Template-driven forms build the form model implicitly from your HTML using directives like <code class="inline">ngModel</code> — quick for simple forms. Reactive forms (next chapter) build the model explicitly in TypeScript — more powerful, more testable, preferred for anything non-trivial.</p>
+
+  <div class="codewrap"><div class="bar"><span>signup.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-signup',
+  standalone: true,
+  imports: [FormsModule, CommonModule],
+  templateUrl: './signup.component.html'
+})
+export class SignupComponent {
+  model = { name: '', email: '', password: '' };
+
+  onSubmit(form: NgForm): void {
+    if (form.valid) {
+      console.log('Submitting:', this.model);
+    }
+  }
+}</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>signup.component.html</span></div><pre><code class="language-html">&lt;form #signupForm="ngForm" (ngSubmit)="onSubmit(signupForm)"&gt;
+
+  &lt;label&gt;Name&lt;/label&gt;
+  &lt;input name="name" [(ngModel)]="model.name" required minlength="2" #nameField="ngModel"&gt;
+  &lt;div class="error" *ngIf="nameField.invalid && nameField.touched"&gt;
+    Name must be at least 2 characters.
+  &lt;/div&gt;
+
+  &lt;label&gt;Email&lt;/label&gt;
+  &lt;input name="email" type="email" [(ngModel)]="model.email" required email #emailField="ngModel"&gt;
+  &lt;div class="error" *ngIf="emailField.invalid && emailField.touched"&gt;
+    Enter a valid email.
+  &lt;/div&gt;
+
+  &lt;label&gt;Password&lt;/label&gt;
+  &lt;input name="password" type="password" [(ngModel)]="model.password" required minlength="6"&gt;
+
+  &lt;button type="submit" [disabled]="signupForm.invalid"&gt;Sign up&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+
+  <p>Every <code class="inline">ngModel</code>-bound field on the form contributes CSS classes automatically that you can style: <code class="inline">.ng-valid</code>, <code class="inline">.ng-invalid</code>, <code class="inline">.ng-touched</code>, <code class="inline">.ng-untouched</code>, <code class="inline">.ng-dirty</code>, <code class="inline">.ng-pristine</code>.</p>
+
+  <div class="callout note"><span class="label">When to reach for template-driven forms</span>
+  Fine for a login box or a 2-3 field contact form. Once you need dynamic fields, cross-field validation, or unit-testable validation logic, switch to Reactive Forms — most real production forms in Angular apps use Reactive Forms.</div>
+</section>
+
+<section class="chapter" id="forms-reactive">
+  <span class="chapter-num">CHAPTER 17</span>
+  <h2 class="chapter-title">Reactive Forms</h2>
+  <p class="chapter-intro">The form model (structure + validation + values) is defined explicitly in the component class as a tree of <code class="inline">FormControl</code>/<code class="inline">FormGroup</code>/<code class="inline">FormArray</code> objects, and the template just binds to it. More verbose, far more powerful and testable.</p>
+
+  <div class="codewrap"><div class="bar"><span>signup.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+
+// Custom validator function
+function passwordsMatch(control: AbstractControl): ValidationErrors | null {
+  const pass = control.get('password')?.value;
+  const confirm = control.get('confirmPassword')?.value;
+  return pass === confirm ? null : { mismatch: true };
+}
+
+@Component({
+  selector: 'app-signup',
+  standalone: true,
+  imports: [ReactiveFormsModule, CommonModule],
+  templateUrl: './signup.component.html'
+})
+export class SignupComponent {
+  private fb = new FormBuilder();
+
+  signupForm: FormGroup = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', Validators.required],
+    skills: this.fb.array([])               // FormArray for a dynamic list of controls
+  }, { validators: passwordsMatch });
+
+  get name() { return this.signupForm.get('name'); }   // convenience getters for the template
+  get email() { return this.signupForm.get('email'); }
+  get skills() { return this.signupForm.get('skills') as FormArray; }
+
+  addSkill(): void {
+    this.skills.push(this.fb.control(''));
+  }
+
+  removeSkill(index: number): void {
+    this.skills.removeAt(index);
+  }
+
+  onSubmit(): void {
+    if (this.signupForm.valid) {
+      console.log(this.signupForm.value);
+    } else {
+      this.signupForm.markAllAsTouched();   // force validation messages to show
+    }
+  }
+}</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>signup.component.html</span></div><pre><code class="language-html">&lt;form [formGroup]="signupForm" (ngSubmit)="onSubmit()"&gt;
+
+  &lt;label&gt;Name&lt;/label&gt;
+  &lt;input formControlName="name"&gt;
+  &lt;div class="error" *ngIf="name?.invalid && name?.touched"&gt;Name is required (min 2 chars).&lt;/div&gt;
+
+  &lt;label&gt;Email&lt;/label&gt;
+  &lt;input formControlName="email"&gt;
+  &lt;div class="error" *ngIf="email?.hasError('email') && email?.touched"&gt;Invalid email.&lt;/div&gt;
+
+  &lt;label&gt;Password&lt;/label&gt;
+  &lt;input type="password" formControlName="password"&gt;
+
+  &lt;label&gt;Confirm password&lt;/label&gt;
+  &lt;input type="password" formControlName="confirmPassword"&gt;
+  &lt;div class="error" *ngIf="signupForm.hasError('mismatch')"&gt;Passwords don't match.&lt;/div&gt;
+
+  &lt;div formArrayName="skills"&gt;
+    &lt;div *ngFor="let skill of skills.controls; let i = index"&gt;
+      &lt;input [formControlName]="i"&gt;
+      &lt;button type="button" (click)="removeSkill(i)"&gt;Remove&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button type="button" (click)="addSkill()"&gt;+ Add skill&lt;/button&gt;
+
+  &lt;button type="submit" [disabled]="signupForm.invalid"&gt;Create account&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+
+  <h4>Reacting to value changes (e.g. live search inside a form)</h4>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">this.signupForm.get('email')!.valueChanges.pipe(
+  debounceTime(400)
+).subscribe(value => {
+  console.log('Email is now:', value);
+});</code></pre></div>
+
+  <table>
+    <tr><th>Class</th><th>Represents</th></tr>
+    <tr><td><code class="inline">FormControl</code></td><td>A single input's value + validation state</td></tr>
+    <tr><td><code class="inline">FormGroup</code></td><td>A named collection of controls (an object shape)</td></tr>
+    <tr><td><code class="inline">FormArray</code></td><td>An ordered, dynamic list of controls</td></tr>
+    <tr><td><code class="inline">FormBuilder</code></td><td>A convenience service (<code class="inline">fb.group/control/array</code>) to reduce boilerplate</td></tr>
+  </table>
+</section>
+
+<section class="chapter" id="routing">
+  <span class="chapter-num">CHAPTER 18</span>
+  <h2 class="chapter-title">Routing & Navigation</h2>
+  <p class="chapter-intro">The Router maps URL paths to components, turning Angular into a Single Page Application: navigating never triggers a full page reload — the router just swaps components in and out of a placeholder.</p>
+
+  <h4>Defining routes</h4>
+  <div class="codewrap"><div class="bar"><span>app.routes.ts</span></div><pre><code class="language-typescript">import { Routes } from '@angular/router';
+import { HomeComponent } from './home/home.component';
+import { ProductListComponent } from './products/product-list/product-list.component';
+import { ProductDetailComponent } from './products/product-detail/product-detail.component';
+import { authGuard } from './core/auth/auth.guard';
+
+export const routes: Routes = [
+  { path: '', component: HomeComponent },                             // localhost:4200/
+  { path: 'products', component: ProductListComponent },              // /products
+  { path: 'products/:id', component: ProductDetailComponent },        // /products/42  (route param)
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],                                          // protected route
+    loadComponent: () => import('./dashboard/dashboard.component')
+      .then(m => m.DashboardComponent)                                 // lazy-loaded standalone component
+  },
+  {
+    path: 'admin',
+    loadChildren: () => import('./admin/admin.routes').then(m => m.ADMIN_ROUTES)  // lazy-loaded feature routes
+  },
+  { path: '**', component: NotFoundComponent }                        // wildcard: must be LAST
+];</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>app.config.ts</span></div><pre><code class="language-typescript">export const appConfig: ApplicationConfig = {
+  providers: [ provideRouter(routes) ]
+};</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>app.component.html</span></div><pre><code class="language-html">&lt;nav&gt;
+  &lt;a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"&gt;Home&lt;/a&gt;
+  &lt;a routerLink="/products" routerLinkActive="active"&gt;Products&lt;/a&gt;
+  &lt;a routerLink="/dashboard" routerLinkActive="active"&gt;Dashboard&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;router-outlet&gt;&lt;/router-outlet&gt;   &lt;!-- matched component renders HERE --&gt;</code></pre></div>
+
+  <h4>Reading route parameters</h4>
+  <div class="codewrap"><div class="bar"><span>product-detail.component.ts</span></div><pre><code class="language-typescript">import { Component, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+@Component({ selector: 'app-product-detail', standalone: true, template: `...` })
+export class ProductDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  productId!: number;
+
+  ngOnInit(): void {
+    // snapshot — good for params that don't change while the component is alive
+    this.productId = Number(this.route.snapshot.paramMap.get('id'));
+
+    // OR reactive — needed if the SAME component instance is reused for a new id
+    this.route.paramMap.subscribe(params => {
+      this.productId = Number(params.get('id'));
+    });
+
+    // query params, e.g. /products?sort=price
+    this.route.queryParamMap.subscribe(q => console.log(q.get('sort')));
+  }
+
+  goBack(): void {
+    this.router.navigate(['/products']);                          // programmatic navigation
+    this.router.navigate(['/products'], { queryParams: { sort: 'price' } });
+  }
+}</code></pre></div>
+
+  <h4>Nested (child) routes and layouts</h4>
+  <div class="codewrap"><div class="bar"><span>admin/admin.routes.ts</span></div><pre><code class="language-typescript">import { Routes } from '@angular/router';
+
+export const ADMIN_ROUTES: Routes = [
+  {
+    path: '',
+    component: AdminLayoutComponent,     // has its own &lt;nav&gt; + &lt;router-outlet&gt;
+    children: [
+      { path: 'users', component: UserManagementComponent },
+      { path: 'settings', component: SettingsComponent },
+      { path: '', redirectTo: 'users', pathMatch: 'full' }
+    ]
+  }
+];</code></pre></div>
+
+  <h4>Resolvers — pre-fetch data before a route activates</h4>
+  <div class="codewrap"><div class="bar"><span>product.resolver.ts</span></div><pre><code class="language-typescript">import { ResolveFn } from '@angular/router';
+import { inject } from '@angular/core';
+import { ProductService, Product } from './product.service';
+
+export const productResolver: ResolveFn<Product> = (route) => {
+  const service = inject(ProductService);
+  return service.getById(Number(route.paramMap.get('id')));
+};
+
+// in routes:  { path: 'products/:id', component: ProductDetailComponent, resolve: { product: productResolver } }
+// in component: this.route.data.subscribe(data => this.product = data['product']);
+// The component only activates once the Observable resolves — no manual loading spinner needed.</code></pre></div>
+
+  <table>
+    <tr><th>Guard type</th><th>Purpose</th></tr>
+    <tr><td><code class="inline">CanActivate</code></td><td>Allow/deny entering a route (e.g. auth check)</td></tr>
+    <tr><td><code class="inline">CanActivateChild</code></td><td>Same, applied to all child routes at once</td></tr>
+    <tr><td><code class="inline">CanDeactivate</code></td><td>Allow/deny LEAVING a route (e.g. "unsaved changes" warning)</td></tr>
+    <tr><td><code class="inline">CanMatch</code></td><td>Decide whether a route config even matches, useful with lazy-loaded feature flags</td></tr>
+    <tr><td><code class="inline">Resolve</code></td><td>Fetch data before the route activates</td></tr>
+  </table>
+
+  <div class="callout note"><span class="label">Lazy loading matters for real apps</span>
+  <code class="inline">loadComponent</code>/<code class="inline">loadChildren</code> split your app into separate JS chunks downloaded only when the user actually navigates there — this is the single biggest lever for keeping initial bundle size (and load time) small as an app grows.</div>
+</section>
+
+<section class="chapter" id="standalone">
+  <span class="chapter-num">CHAPTER 19</span>
+  <h2 class="chapter-title">Standalone Components <span class="badge new">Modern Angular</span></h2>
+  <p class="chapter-intro">Since Angular 14 (default since 17), components/directives/pipes can be <code class="inline">standalone: true</code> — they declare their own dependencies via an <code class="inline">imports</code> array and don't need to belong to any NgModule. This removes an entire category of boilerplate and confusion ("why won't my component render — did I declare it in a module?").</p>
+
+  <h4>Side by side: NgModule app vs standalone app</h4>
+  <div class="grid2">
+    <div class="card">
+      <h5>Classic (NgModule)</h5>
+      <pre><code class="language-typescript">@NgModule({
+  declarations: [AppComponent, HeaderComponent],
+  imports: [BrowserModule, FormsModule],
+  bootstrap: [AppComponent]
+})
+export class AppModule {}
+
+// main.ts
+platformBrowserDynamic()
+  .bootstrapModule(AppModule);</code></pre>
+    </div>
+    <div class="card">
+      <h5>Modern (Standalone)</h5>
+      <pre><code class="language-typescript">@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [HeaderComponent, FormsModule],
+  templateUrl: './app.component.html'
+})
+export class AppComponent {}
+
+// main.ts
+bootstrapApplication(AppComponent, appConfig);</code></pre>
+    </div>
+  </div>
+
+  <h4>Providing app-wide services/features without a module</h4>
+  <div class="codewrap"><div class="bar"><span>app.config.ts</span></div><pre><code class="language-typescript">import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { routes } from './app.routes';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor])),
+    provideAnimations()
+  ]
+};</code></pre></div>
+
+  <div class="callout note"><span class="label">Interop is seamless</span>
+  Standalone components can import and use NgModule-based libraries (like older third-party UI kits) via <code class="inline">imports: [SomeOldModule]</code>, and vice-versa. You can migrate a codebase gradually — you don't need to rewrite everything at once. The Angular CLI even ships an automated schematic: <code class="inline">ng generate @angular/core:standalone</code>.</div>
+</section>
+
+<section class="chapter" id="signals">
+  <span class="chapter-num">CHAPTER 20</span>
+  <h2 class="chapter-title">Signals <span class="badge new">Modern Angular</span></h2>
+  <p class="chapter-intro">Signals are Angular's newer, fine-grained reactivity primitive (stable since Angular 17) — a wrapper around a value that notifies interested consumers whenever it changes. They're simpler than RxJS for plain UI state and let Angular skip whole-tree change detection in favor of updating only what actually depends on a changed value.</p>
+
+  <h4>Basic signals</h4>
+  <div class="codewrap"><div class="bar"><span>counter.component.ts</span></div><pre><code class="language-typescript">import { Component, signal, computed, effect } from '@angular/core';
+
+@Component({
+  selector: 'app-counter',
+  standalone: true,
+  template: `
+    &lt;p&gt;Count: {{ count() }}&lt;/p&gt;
+    &lt;p&gt;Doubled: {{ doubled() }}&lt;/p&gt;
+    &lt;button (click)="increment()"&gt;+1&lt;/button&gt;
+  `
+})
+export class CounterComponent {
+  count = signal(0);                          // a writable signal, initial value 0
+  doubled = computed(() => this.count() * 2); // derived signal — recomputes automatically when count() changes
+
+  constructor() {
+    effect(() => {                             // reruns automatically whenever any signal it reads changes
+      console.log('Count changed to', this.count());
+    });
+  }
+
+  increment(): void {
+    this.count.set(this.count() + 1);          // .set() replaces the value
+    // or: this.count.update(c => c + 1);       // .update() derives from current value
+  }
+}</code></pre></div>
+  <div class="output-tag">Rendered output</div>
+  <div class="output-box">Count: 0
+Doubled: 0
+[ +1 ]
+— after 3 clicks —
+Count: 3
+Doubled: 6</div>
+  <p>Note: <code class="inline">count</code> is called as a <b>function</b> (<code class="inline">count()</code>) to read its value, both in the class and in the template — this is what lets Angular track exactly which parts of the UI depend on it.</p>
+
+  <h4>Signal inputs & outputs (Angular 17.1+)</h4>
+  <div class="codewrap"><div class="bar"><span>product-card.component.ts</span></div><pre><code class="language-typescript">import { Component, input, output } from '@angular/core';
+
+@Component({ selector: 'app-product-card', standalone: true, template: `...` })
+export class ProductCardComponent {
+  product = input.required<Product>();     // replaces @Input({required:true})
+  showDiscount = input(false);             // replaces @Input() with default
+  addToCart = output<Product>();           // replaces @Output() + EventEmitter
+
+  onAdd(): void {
+    this.addToCart.emit(this.product());   // note: called as a function
+  }
+}</code></pre></div>
+
+  <table>
+    <tr><th>API</th><th>Purpose</th></tr>
+    <tr><td><code class="inline">signal(initial)</code></td><td>Create a writable signal</td></tr>
+    <tr><td><code class="inline">computed(fn)</code></td><td>Create a read-only signal derived from other signals, auto-recalculated, memoized</td></tr>
+    <tr><td><code class="inline">effect(fn)</code></td><td>Run side effects automatically whenever any signal read inside it changes</td></tr>
+    <tr><td><code class="inline">.set(v)</code> / <code class="inline">.update(fn)</code></td><td>Change a writable signal's value</td></tr>
+    <tr><td><code class="inline">toSignal(obs$)</code></td><td>Convert an RxJS Observable into a signal (from <code class="inline">@angular/core/rxjs-interop</code>)</td></tr>
+    <tr><td><code class="inline">toObservable(sig)</code></td><td>Convert a signal into an RxJS Observable, the other direction</td></tr>
+  </table>
+
+  <div class="callout note"><span class="label">Signals vs RxJS — when to use which</span>
+  Use <b>signals</b> for synchronous UI state that lives in a component (counters, toggles, derived display values, form field visibility). Keep using <b>RxJS/Observables</b> for genuinely asynchronous streams — HTTP calls, WebSocket messages, debounced search, router events. They interoperate cleanly via <code class="inline">toSignal</code>/<code class="inline">toObservable</code>, so real apps use both.</div>
+</section>
+
+<section class="chapter" id="state">
+  <span class="chapter-num">CHAPTER 21</span>
+  <h2 class="chapter-title">State Management</h2>
+  <p class="chapter-intro">"State management" just means: where does shared data live, and how does it stay in sync across unrelated components? Angular gives you several tiers, from simplest to most powerful — reach for the simplest one that solves your actual problem.</p>
+
+  <h4>Tier 1 — a plain service with signals (recommended default)</h4>
+  <div class="codewrap"><div class="bar"><span>cart.store.ts</span></div><pre><code class="language-typescript">import { Injectable, signal, computed } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CartStore {
+  private items = signal<Product[]>([]);
+
+  readonly cartItems = this.items.asReadonly();
+  readonly itemCount = computed(() => this.items().length);
+  readonly total = computed(() => this.items().reduce((sum, p) => sum + p.price, 0));
+
+  add(product: Product): void {
+    this.items.update(current => [...current, product]);
+  }
+  remove(id: number): void {
+    this.items.update(current => current.filter(p => p.id !== id));
+  }
+}</code></pre></div>
+  <p>Any component injects <code class="inline">CartStore</code> and reads <code class="inline">store.itemCount()</code> — every component using it re-renders automatically and stays in sync, with zero extra libraries. For most apps (including the full-stack project in Ch. 24), this is genuinely enough.</p>
+
+  <h4>Tier 2 — a service with a BehaviorSubject (classic RxJS pattern)</h4>
+  <p>Same idea as Chapter 13's <code class="inline">CartService</code> example — useful if the rest of your app is RxJS-heavy and you want one consistent style.</p>
+
+  <h4>Tier 3 — NgRx (Redux-style, for large apps)</h4>
+  <p>NgRx brings the Redux pattern to Angular: a single immutable store, pure reducer functions, and Actions dispatched to trigger state changes, with side effects isolated into "Effects." It adds real ceremony, so it earns its place once an app has many teams/features touching shared state and you need strict, traceable data flow (e.g. via Redux DevTools time-travel debugging).</p>
+  <div class="codewrap"><div class="bar"><span>concept only — cart.actions.ts</span></div><pre><code class="language-typescript">import { createAction, props } from '@ngrx/store';
+
+export const addToCart = createAction('[Cart] Add Item', props<{ product: Product }>());
+export const removeFromCart = createAction('[Cart] Remove Item', props<{ id: number }>());</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>cart.reducer.ts</span></div><pre><code class="language-typescript">import { createReducer, on } from '@ngrx/store';
+
+export const cartReducer = createReducer(
+  [] as Product[],
+  on(addToCart, (state, { product }) => [...state, product]),
+  on(removeFromCart, (state, { id }) => state.filter(p => p.id !== id))
+);</code></pre></div>
+  <div class="callout note"><span class="label">Guidance</span>
+  Start with Tier 1 (signal-based service). Only reach for NgRx once you feel real pain: state bugs that are hard to trace, many features mutating the same data, or a genuine need for time-travel debugging / strict unidirectional data flow across a large team.</div>
+</section>
+
+<section class="chapter" id="animations">
+  <span class="chapter-num">CHAPTER 22</span>
+  <h2 class="chapter-title">Animations</h2>
+  <p class="chapter-intro">Angular's animation DSL (built on the Web Animations API) lets you define transitions declaratively and trigger them from component state, without hand-writing CSS keyframes for every case.</p>
+
+  <div class="codewrap"><div class="bar"><span>fade.animation.ts</span></div><pre><code class="language-typescript">import { trigger, state, style, transition, animate } from '@angular/animations';
+
+export const fadeInOut = trigger('fadeInOut', [
+  state('visible', style({ opacity: 1 })),
+  state('hidden', style({ opacity: 0 })),
+  transition('hidden => visible', animate('300ms ease-in')),
+  transition('visible => hidden', animate('200ms ease-out'))
+]);</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>toast.component.ts</span></div><pre><code class="language-typescript">import { Component } from '@angular/core';
+import { fadeInOut } from './fade.animation';
+
+@Component({
+  selector: 'app-toast',
+  standalone: true,
+  animations: [fadeInOut],
+  template: `&lt;div [@fadeInOut]="visible ? 'visible' : 'hidden'"&gt;Saved!&lt;/div&gt;`
+})
+export class ToastComponent {
+  visible = true;
+}</code></pre></div>
+
+  <p>Common shorthand for simple list enter/leave animations:</p>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">trigger('listItem', [
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(-10px)' }),
+    animate('250ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+  ]),
+  transition(':leave', [
+    animate('200ms ease-in', style({ opacity: 0, transform: 'translateY(-10px)' }))
+  ])
+])</code></pre></div>
+  <div class="callout note"><span class="label">Setup</span>
+  Register once with <code class="inline">provideAnimations()</code> in <code class="inline">app.config.ts</code> (or <code class="inline">provideAnimationsAsync()</code> for a smaller initial bundle). For very simple hover/transition effects, plain CSS transitions are often simpler and cheaper — reserve Angular's animation API for state-driven, multi-step, or list enter/leave animations.</div>
+</section>
+
+<section class="chapter" id="testing">
+  <span class="chapter-num">CHAPTER 23</span>
+  <h2 class="chapter-title">Testing</h2>
+  <p class="chapter-intro">Angular CLI projects ship pre-configured with Jasmine (test framework) and Karma (test runner in a real browser) — every generated file gets a matching <code class="inline">.spec.ts</code> automatically.</p>
+
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng test          # runs all *.spec.ts files, watches for changes</code></pre></div>
+
+  <h4>Unit testing a service</h4>
+  <div class="codewrap"><div class="bar"><span>product.service.spec.ts</span></div><pre><code class="language-typescript">import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { ProductService } from './product.service';
+
+describe('ProductService', () => {
+  let service: ProductService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [ProductService]
+    });
+    service = TestBed.inject(ProductService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());   // ensures no unexpected outstanding requests
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should fetch products via GET', () => {
+    const mockProducts = [{ id: 1, name: 'Keyboard', price: 1999 }];
+
+    service.getAll().subscribe(products => {
+      expect(products.length).toBe(1);
+      expect(products[0].name).toBe('Keyboard');
+    });
+
+    const req = httpMock.expectOne('http://localhost:3000/api/products');
+    expect(req.request.method).toBe('GET');
+    req.flush(mockProducts);   // simulate the server's response
+  });
+});</code></pre></div>
+
+  <h4>Testing a component</h4>
+  <div class="codewrap"><div class="bar"><span>counter.component.spec.ts</span></div><pre><code class="language-typescript">import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CounterComponent } from './counter.component';
+
+describe('CounterComponent', () => {
+  let fixture: ComponentFixture<CounterComponent>;
+  let component: CounterComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CounterComponent]   // standalone components import directly
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CounterComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();   // triggers ngOnInit + initial render
+  });
+
+  it('starts at 0', () => {
+    expect(component.count()).toBe(0);
+  });
+
+  it('increments on button click', () => {
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    button.click();
+    fixture.detectChanges();
+    expect(component.count()).toBe(1);
+    expect(fixture.nativeElement.querySelector('p').textContent).toContain('Count: 1');
+  });
+});</code></pre></div>
+
+  <div class="output-tag">Karma output</div>
+  <div class="output-box">CounterComponent
+  ✓ starts at 0
+  ✓ increments on button click
+ProductService
+  ✓ should be created
+  ✓ should fetch products via GET
+
+Executed 4 of 4 SUCCESS</code></div>
+
+  <h4>End-to-end (E2E) testing</h4>
+  <p>Unit tests check a class/component in isolation; E2E tests drive a real browser through actual user flows. The CLI no longer bundles an E2E tool by default — Cypress or Playwright are the standard modern choices, added via <code class="inline">ng add</code> or their own CLIs.</p>
+</section>
+
+<section class="chapter" id="fullstack">
+  <span class="chapter-num">CHAPTER 24</span>
+  <h2 class="chapter-title">Full-Stack Project — Task Manager (MEAN)</h2>
+  <p class="chapter-intro">Everything above, wired together end-to-end: a Node.js + Express + MongoDB REST API, and an Angular frontend consuming it with auth, routing, and reactive forms. This is the project that ties the whole tutorial into one working app.</p>
+
+  <h4>1. Project layout</h4>
+  <div class="output-box">task-manager/
+├── server/                      # Node + Express + MongoDB API
+│   ├── models/
+│   │   ├── User.js
+│   │   └── Task.js
+│   ├── routes/
+│   │   ├── auth.routes.js
+│   │   └── task.routes.js
+│   ├── middleware/
+│   │   └── auth.middleware.js
+│   ├── server.js
+│   └── package.json
+└── client/                      # Angular app (ng new client)
+    └── src/app/
+        ├── core/{auth,interceptors}/
+        ├── features/{login,tasks}/
+        └── app.routes.ts</div>
+
+  <h4>2. Backend — Express + MongoDB (Mongoose)</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">mkdir server && cd server
+npm init -y
+npm install express mongoose cors jsonwebtoken bcryptjs dotenv</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>server/models/Task.js</span></div><pre><code class="language-javascript">const mongoose = require('mongoose');
+
+const taskSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  completed: { type: Boolean, default: false },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  createdAt: { type: Date, default: Date.now }
+});
+
+module.exports = mongoose.model('Task', taskSchema);</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>server/middleware/auth.middleware.js</span></div><pre><code class="language-javascript">const jwt = require('jsonwebtoken');
+
+module.exports = function requireAuth(req, res, next) {
+  const header = req.headers.authorization;   // "Bearer &lt;token&gt;"
+  if (!header) return res.status(401).json({ message: 'No token provided' });
+
+  const token = header.split(' ')[1];
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = payload.userId;
+    next();
+  } catch (err) {
+    res.status(401).json({ message: 'Invalid or expired token' });
+  }
+};</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>server/routes/task.routes.js</span></div><pre><code class="language-javascript">const router = require('express').Router();
+const Task = require('../models/Task');
+const requireAuth = require('../middleware/auth.middleware');
+
+router.use(requireAuth);   // every route below requires a valid token
+
+// GET /api/tasks
+router.get('/', async (req, res) => {
+  const tasks = await Task.find({ owner: req.userId }).sort({ createdAt: -1 });
+  res.json(tasks);
+});
+
+// POST /api/tasks
+router.post('/', async (req, res) => {
+  const task = await Task.create({ title: req.body.title, owner: req.userId });
+  res.status(201).json(task);
+});
+
+// PATCH /api/tasks/:id
+router.patch('/:id', async (req, res) => {
+  const task = await Task.findOneAndUpdate(
+    { _id: req.params.id, owner: req.userId },
+    req.body,
+    { new: true }
+  );
+  if (!task) return res.status(404).json({ message: 'Task not found' });
+  res.json(task);
+});
+
+// DELETE /api/tasks/:id
+router.delete('/:id', async (req, res) => {
+  await Task.deleteOne({ _id: req.params.id, owner: req.userId });
+  res.status(204).send();
+});
+
+module.exports = router;</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>server/routes/auth.routes.js</span></div><pre><code class="language-javascript">const router = require('express').Router();
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+router.post('/register', async (req, res) => {
+  const { name, email, password } = req.body;
+  const hashed = await bcrypt.hash(password, 10);
+  const user = await User.create({ name, email, password: hashed });
+  res.status(201).json({ id: user._id, name: user.name });
+});
+
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email });
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ message: 'Invalid credentials' });
+  }
+  const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '2h' });
+  res.json({ token, user: { id: user._id, name: user.name } });
+});
+
+module.exports = router;</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>server/server.js</span></div><pre><code class="language-javascript">require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const app = express();
+app.use(cors());               // allow the Angular dev server (different port) to call this API
+app.use(express.json());       // parse JSON request bodies
+
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/tasks', require('./routes/task.routes'));
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    app.listen(3000, () => console.log('API running on http://localhost:3000'));
+  })
+  .catch(err => console.error('MongoDB connection error:', err));</code></pre></div>
+
+  <div class="output-tag">Terminal</div>
+  <div class="output-box">$ node server.js
+API running on http://localhost:3000</div>
+
+  <h4>3. Frontend — Angular Task model + service</h4>
+  <div class="codewrap"><div class="bar"><span>client/src/app/features/tasks/task.model.ts</span></div><pre><code class="language-typescript">export interface Task {
+  _id?: string;
+  title: string;
+  completed: boolean;
+  createdAt?: string;
+}</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>client/src/app/features/tasks/task.service.ts</span></div><pre><code class="language-typescript">import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Task } from './task.model';
+
+@Injectable({ providedIn: 'root' })
+export class TaskService {
+  private http = inject(HttpClient);
+  private baseUrl = 'http://localhost:3000/api/tasks';
+
+  getAll(): Observable<Task[]> { return this.http.get<Task[]>(this.baseUrl); }
+  create(title: string): Observable<Task> { return this.http.post<Task>(this.baseUrl, { title }); }
+  toggle(task: Task): Observable<Task> {
+    return this.http.patch<Task>(`${this.baseUrl}/${task._id}`, { completed: !task.completed });
+  }
+  delete(id: string): Observable<void> { return this.http.delete<void>(`${this.baseUrl}/${id}`); }
+}</code></pre></div>
+
+  <h4>4. Frontend — Task list component (reactive form + signals)</h4>
+  <div class="codewrap"><div class="bar"><span>task-list.component.ts</span></div><pre><code class="language-typescript">import { Component, inject, signal, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
+import { TaskService } from './task.service';
+import { Task } from './task.model';
+
+@Component({
+  selector: 'app-task-list',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './task-list.component.html'
+})
+export class TaskListComponent implements OnInit {
+  private taskService = inject(TaskService);
+
+  tasks = signal<Task[]>([]);
+  loading = signal(true);
+  titleControl = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+
+  ngOnInit(): void {
+    this.taskService.getAll().subscribe(data => {
+      this.tasks.set(data);
+      this.loading.set(false);
+    });
+  }
+
+  addTask(): void {
+    if (this.titleControl.invalid) return;
+    this.taskService.create(this.titleControl.value).subscribe(newTask => {
+      this.tasks.update(current => [newTask, ...current]);
+      this.titleControl.reset('');
+    });
+  }
+
+  toggleTask(task: Task): void {
+    this.taskService.toggle(task).subscribe(updated => {
+      this.tasks.update(current => current.map(t => t._id === updated._id ? updated : t));
+    });
+  }
+
+  deleteTask(id: string): void {
+    this.taskService.delete(id).subscribe(() => {
+      this.tasks.update(current => current.filter(t => t._id !== id));
+    });
+  }
+}</code></pre></div>
+
+  <div class="codewrap"><div class="bar"><span>task-list.component.html</span></div><pre><code class="language-html">&lt;h2&gt;My Tasks&lt;/h2&gt;
+
+&lt;form (ngSubmit)="addTask()"&gt;
+  &lt;input [formControl]="titleControl" placeholder="New task..."&gt;
+  &lt;button type="submit" [disabled]="titleControl.invalid"&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+
+@if (loading()) {
+  &lt;p&gt;Loading tasks...&lt;/p&gt;
+} @else {
+  &lt;ul&gt;
+    @for (task of tasks(); track task._id) {
+      &lt;li [class.done]="task.completed"&gt;
+        &lt;input type="checkbox" [checked]="task.completed" (change)="toggleTask(task)"&gt;
+        &lt;span&gt;{{ task.title }}&lt;/span&gt;
+        &lt;button (click)="deleteTask(task._id!)"&gt;✕&lt;/button&gt;
+      &lt;/li&gt;
+    } @empty {
+      &lt;li&gt;No tasks yet — add one above.&lt;/li&gt;
+    }
+  &lt;/ul&gt;
+}</code></pre></div>
+
+  <div class="output-tag">Rendered output</div>
+  <div class="output-box">My Tasks
+
+[ New task... ]  [ Add ]
+
+☐ Finish Angular notes         ✕
+☑ Set up MongoDB Atlas         ✕   (strikethrough — "done" class applied)
+☐ Deploy to Vercel + Render    ✕</div>
+
+  <h4>5. Wiring it together: routes + auth guard</h4>
+  <div class="codewrap"><div class="bar"><span>client/src/app/app.routes.ts</span></div><pre><code class="language-typescript">import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'tasks', pathMatch: 'full' },
+  { path: 'login', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent) },
+  {
+    path: 'tasks',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/tasks/task-list.component').then(m => m.TaskListComponent)
+  }
+];</code></pre></div>
+
+  <p>At this point every earlier chapter is represented in one running app: TypeScript models/interfaces (Ch. 3), components & binding (Ch. 6–7), forms (Ch. 17), services & DI (Ch. 12), HttpClient + interceptors (Ch. 14–15), routing & guards (Ch. 18), and signals for state (Ch. 20). This is the shape of a real, small production app.</p>
+
+  <div class="callout note"><span class="label">Try it yourself</span>
+  Extend this project: add a "due date" field with a date picker, a filter (all/active/completed) using a computed signal, or a second Mongoose model (e.g. "Project" that owns many "Task"s) with its own nested route <code class="inline">/projects/:id/tasks</code>.</div>
+</section>
+
+<section class="chapter" id="deployment">
+  <span class="chapter-num">CHAPTER 25</span>
+  <h2 class="chapter-title">Build & Deployment</h2>
+  <p class="chapter-intro">Getting from <code class="inline">ng serve</code> on your laptop to a live URL.</p>
+
+  <h4>Production build</h4>
+  <div class="codewrap"><div class="bar"><span>terminal</span></div><pre><code class="language-bash">ng build
+# output goes to dist/client/browser (or dist/&lt;project-name&gt;)
+# minified, tree-shaken, hashed filenames for cache-busting, AOT-compiled</code></pre></div>
+
+  <h4>Environment-specific configuration</h4>
+  <div class="codewrap"><div class="bar"><span>src/environments/environment.ts</span></div><pre><code class="language-typescript">export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api'
+};</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>src/environments/environment.prod.ts</span></div><pre><code class="language-typescript">export const environment = {
+  production: true,
+  apiUrl: 'https://api.myrealdomain.com/api'
+};</code></pre></div>
+  <div class="codewrap"><div class="bar"><span>usage in a service</span></div><pre><code class="language-typescript">import { environment } from '../environments/environment';
+private baseUrl = `${environment.apiUrl}/tasks`;</code></pre></div>
+  <p>The CLI's <code class="inline">fileReplacements</code> config (in <code class="inline">angular.json</code>, already set up by default) automatically swaps the file used per build configuration, so <code class="inline">ng build --configuration production</code> picks up <code class="inline">environment.prod.ts</code> automatically.</p>
+
+  <h4>Deploying the frontend (static hosting)</h4>
+  <p>An Angular production build is just static HTML/JS/CSS — deploy the contents of <code class="inline">dist/</code> to any static host: <b>Vercel</b>, <b>Netlify</b>, <b>Firebase Hosting</b>, <b>GitHub Pages</b>, or an S3 bucket + CloudFront. Because routing happens client-side, you must configure the host to redirect all unknown paths back to <code class="inline">index.html</code> (a "rewrite rule"), so refreshing on <code class="inline">/tasks</code> doesn't 404.</p>
+
+  <h4>Deploying the backend</h4>
+  <p>Node/Express APIs deploy to <b>Render</b>, <b>Railway</b>, <b>Fly.io</b>, or a traditional VPS; the database typically lives on <b>MongoDB Atlas</b> (managed MongoDB). Set <code class="inline">JWT_SECRET</code>, <code class="inline">MONGO_URI</code>, and CORS-allowed origins as environment variables on the host — never commit them to source control.</p>
+
+  <div class="callout warn"><span class="label">Common deployment gotcha</span>
+  Forgetting to update the frontend's <code class="inline">environment.prod.ts</code> <code class="inline">apiUrl</code> (it'll silently keep hitting <code class="inline">localhost:3000</code>, which doesn't exist in production), and forgetting to add the deployed frontend's domain to the backend's CORS <code class="inline">origin</code> whitelist.</div>
+</section>
+
+<section class="chapter" id="bestpractices">
+  <span class="chapter-num">CHAPTER 26</span>
+  <h2 class="chapter-title">Best Practices & Project Structure</h2>
+  <p class="chapter-intro">Patterns that separate a tutorial-quality app from a maintainable one.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h5>✔ Do</h5>
+      <ul>
+        <li>Keep components thin — move logic/API calls into services</li>
+        <li>Type everything: API responses, form values, route params</li>
+        <li>Use <code class="inline">trackBy</code> / <code class="inline">track</code> on every list render</li>
+        <li>Unsubscribe or use <code class="inline">async</code> pipe / <code class="inline">takeUntilDestroyed</code></li>
+        <li>Lazy-load feature routes as the app grows</li>
+        <li>Use <code class="inline">OnPush</code> change detection for performance-critical components</li>
+        <li>Group files by feature, not by type (avoid one giant <code class="inline">components/</code> folder)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h5>✘ Avoid</h5>
+      <ul>
+        <li>Business logic inside templates (keep expressions simple)</li>
+        <li>Deeply nested <code class="inline">.subscribe()</code> calls — use RxJS operators instead</li>
+        <li><code class="inline">any</code> everywhere — defeats the purpose of TypeScript</li>
+        <li>Mutating <code class="inline">@Input()</code> objects directly (breaks change detection assumptions)</li>
+        <li>Giant "God services" that do everything — split by responsibility</li>
+        <li>Skipping error handling on HTTP calls</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4>OnPush change detection</h4>
+  <div class="codewrap"><div class="bar"><span>example.ts</span></div><pre><code class="language-typescript">import { Component, ChangeDetectionStrategy } from '@angular/core';
+
+@Component({
+  selector: 'app-product-card',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,   // only re-check this component when:
+  template: `...`                                     // its @Input()s change (by reference) or an event fires inside it
+})
+export class ProductCardComponent {}</code></pre></div>
+  <p>Default change detection re-checks every component on every browser event/timer/HTTP response, which is correct but wasteful at scale. <code class="inline">OnPush</code> tells Angular to skip a component unless its inputs changed by reference (which is why immutable updates — <code class="inline">[...array, newItem]</code> instead of <code class="inline">array.push()</code> — matter) or an event originated inside it. Signals are designed to pair naturally with OnPush.</p>
+
+  <h4>A sensible feature-folder layout (recap)</h4>
+  <div class="output-box">src/app/
+├── core/        → singletons: auth, interceptors, guards (imported once, in app.config.ts)
+├── shared/       → dumb, reusable UI: buttons, cards, pipes, directives (imported many times)
+├── features/     → one folder per business feature, each owning its components + service + routes
+└── models/       → shared TypeScript interfaces used across features</div>
+</section>
+
+<section class="chapter" id="cheatsheet">
+  <span class="chapter-num">CHAPTER 27</span>
+  <h2 class="chapter-title">Cheat Sheet & Interview Q&A</h2>
+
+  <h4>Syntax quick reference</h4>
+  <table>
+    <tr><th>Syntax</th><th>Meaning</th></tr>
+    <tr><td><code class="inline">{{ value }}</code></td><td>Interpolation</td></tr>
+    <tr><td><code class="inline">[property]="expr"</code></td><td>Property binding</td></tr>
+    <tr><td><code class="inline">(event)="handler()"</code></td><td>Event binding</td></tr>
+    <tr><td><code class="inline">[(ngModel)]="prop"</code></td><td>Two-way binding</td></tr>
+    <tr><td><code class="inline">*ngIf</code> / <code class="inline">@if</code></td><td>Conditional rendering</td></tr>
+    <tr><td><code class="inline">*ngFor</code> / <code class="inline">@for ... track</code></td><td>List rendering</td></tr>
+    <tr><td><code class="inline">#ref</code></td><td>Template reference variable</td></tr>
+    <tr><td><code class="inline">| pipeName:arg</code></td><td>Pipe transform</td></tr>
+    <tr><td><code class="inline">@Input() / input()</code></td><td>Parent → child data</td></tr>
+    <tr><td><code class="inline">@Output() / output()</code></td><td>Child → parent event</td></tr>
+  </table>
+
+  <h4>Frequently asked interview questions</h4>
+  <div class="quiz"><b>Q: What's the difference between Angular and AngularJS?</b><br>AngularJS (1.x) is JS-based, scope-driven; Angular (2+) is TypeScript-based, component-driven — a full rewrite, not a version upgrade.</div>
+  <div class="quiz"><b>Q: What is change detection, and how does Zone.js fit in?</b><br>Angular's mechanism for syncing component state to the DOM. Classically, <code class="inline">Zone.js</code> monkey-patches async browser APIs (setTimeout, events, fetch) so Angular knows when "something might have changed" and re-checks the component tree. Newer Angular versions support zoneless change detection built around Signals.</div>
+  <div class="quiz"><b>Q: Difference between a Service and a Component?</b><br>A component controls a view (template + UI logic); a service holds reusable logic/data independent of any view, shared via DI.</div>
+  <div class="quiz"><b>Q: What problem does Dependency Injection solve?</b><br>Decouples a class from the responsibility of constructing its own dependencies, making code easier to test (swap in mocks) and reuse (swap in different implementations per scope).</div>
+  <div class="quiz"><b>Q: Observable vs Promise — when would you choose each?</b><br>Promise for a single async value you don't need to cancel; Observable for streams (multiple values over time), when you need cancellation, or when composing with operators (debounce, retry, combineLatest).</div>
+  <div class="quiz"><b>Q: What is a pure pipe?</b><br>A pipe Angular only re-runs when its input reference changes (default, fast). An impure pipe re-runs every change-detection cycle (opt-in via <code class="inline">pure:false</code>, expensive).</div>
+  <div class="quiz"><b>Q: Why use trackBy with *ngFor?</b><br>Without it, Angular can't tell which array items are "the same" across renders and may destroy/recreate DOM nodes unnecessarily; trackBy gives it a stable identity (usually an id) to diff against.</div>
+  <div class="quiz"><b>Q: Template-driven vs Reactive forms?</b><br>Template-driven: form model built implicitly from directives in HTML, simpler for tiny forms. Reactive: form model built explicitly in TypeScript, more testable/scalable, supports dynamic FormArrays and custom validators cleanly.</div>
+  <div class="quiz"><b>Q: What are Signals and how do they differ from RxJS Observables?</b><br>Signals are a synchronous, glitch-free reactive primitive for local state with automatic dependency tracking (read by calling <code class="inline">signal()</code>); Observables model asynchronous streams over time and need explicit subscription/operators. They interoperate via <code class="inline">toSignal</code>/<code class="inline">toObservable</code>.</div>
+  <div class="quiz"><b>Q: What does an HTTP interceptor do, and name a common use case.</b><br>It intercepts every outgoing HttpClient request/response in one central place; the most common use case is attaching an Authorization header (JWT) to every request.</div>
+
+  <div class="divider-end">
+    You've now covered TypeScript fundamentals through a deployed full-stack Angular application —
+    components, binding, directives, pipes, DI, RxJS, HTTP, forms, routing, signals, testing, and deployment.
+    The best next step is rebuilding the Chapter 24 project from memory, then extending it.
+  </div>
+</section>
+<!-- CONTENT_MARKER -->
+</div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

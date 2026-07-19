@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playwright with Python — Complete Learning Notes</title>
+<style>
+:root{
+  --ink:#12151C;
+  --panel:#171B24;
+  --paper:#FBFBFA;
+  --paper-dim:#F1F1EE;
+  --line:#26303C;
+  --line-soft:#E4E3DD;
+  --indigo:#5B5FEF;
+  --lime:#8FD14F;
+  --amber:#F2A65A;
+  --red:#EF6E6E;
+  --text:#1B1E24;
+  --text-dim:#5B6572;
+  --code-bg:#0F1319;
+  --code-text:#D9E0E8;
+  --mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --disp:'Space Grotesk','Inter',sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--text);
+  line-height:1.65;
+}
+a{color:var(--indigo);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ===== Browser-chrome header ===== */
+.chrome{
+  position:sticky;top:0;z-index:50;
+  background:var(--ink);
+  border-bottom:1px solid #000;
+}
+.chrome-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 18px;
+  border-bottom:1px solid #262b35;
+}
+.dots{display:flex;gap:7px;margin-right:8px;}
+.dots span{width:11px;height:11px;border-radius:50%;display:inline-block;}
+.dots span:nth-child(1){background:#EF6E6E;}
+.dots span:nth-child(2){background:#F2A65A;}
+.dots span:nth-child(3){background:#8FD14F;}
+.url-bar{
+  flex:1;
+  background:#232833;
+  color:#8b93a1;
+  font-family:var(--mono);
+  font-size:12.5px;
+  padding:6px 12px;
+  border-radius:6px;
+  max-width:520px;
+}
+.chrome-tabs{
+  display:flex;gap:4px;padding:0 12px;overflow-x:auto;
+}
+.chrome-tabs a{
+  font-family:var(--mono);
+  font-size:12px;
+  color:#8b93a1;
+  padding:8px 12px;
+  white-space:nowrap;
+  border-bottom:2px solid transparent;
+}
+.chrome-tabs a:hover, .chrome-tabs a.active{
+  color:var(--lime);
+  border-bottom-color:var(--lime);
+  text-decoration:none;
+}
+
+/* ===== Layout ===== */
+.layout{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  max-width:1400px;
+  margin:0 auto;
+}
+.sidebar{
+  border-right:1px solid var(--line-soft);
+  padding:26px 18px 60px;
+  position:sticky;top:96px;
+  align-self:start;
+  height:calc(100vh - 96px);
+  overflow-y:auto;
+}
+.sidebar h4{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  margin:22px 0 8px;
+}
+.sidebar h4:first-child{margin-top:0;}
+.sidebar ul{list-style:none;margin:0;padding:0;}
+.sidebar li a{
+  display:block;
+  font-size:13.5px;
+  color:var(--text);
+  padding:5px 8px;
+  border-radius:6px;
+  border-left:2px solid transparent;
+}
+.sidebar li a:hover{background:var(--paper-dim);text-decoration:none;}
+.sidebar li a.active{border-left-color:var(--indigo);color:var(--indigo);font-weight:600;}
+
+main{padding:40px 48px 120px;min-width:0;}
+
+/* ===== Hero ===== */
+.hero{
+  padding:64px 0 40px;
+  border-bottom:1px solid var(--line-soft);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--indigo);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.hero h1{
+  font-family:var(--disp);
+  font-size:52px;
+  line-height:1.05;
+  margin:14px 0 18px;
+  letter-spacing:-0.02em;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(180deg, transparent 62%, var(--lime) 62%);
+}
+.hero p.lead{
+  font-size:18px;
+  color:var(--text-dim);
+  max-width:680px;
+}
+.hero .badges{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;}
+.badge{
+  font-family:var(--mono);font-size:11.5px;
+  border:1px solid var(--line-soft);
+  padding:5px 10px;border-radius:20px;
+  color:var(--text-dim);
+}
+
+/* ===== Sections ===== */
+section.topic{
+  padding-top:26px;
+  margin-top:10px;
+  scroll-margin-top:110px;
+}
+.topic h2{
+  font-family:var(--disp);
+  font-size:30px;
+  margin:0 0 6px;
+  display:flex;align-items:baseline;gap:12px;
+}
+.topic h2 .num{
+  font-family:var(--mono);font-size:14px;color:var(--indigo);
+}
+.topic h3{
+  font-family:var(--disp);
+  font-size:20px;
+  margin:30px 0 10px;
+  color:#20242c;
+}
+.topic p{margin:12px 0;color:#2c313a;}
+.topic ul, .topic ol{margin:10px 0;padding-left:22px;}
+.topic li{margin:6px 0;color:#2c313a;}
+hr.div{border:none;border-top:1px solid var(--line-soft);margin:44px 0;}
+
+.callout{
+  border-left:3px solid var(--indigo);
+  background:#F4F4FF;
+  padding:14px 18px;
+  border-radius:0 8px 8px 0;
+  margin:16px 0;
+  font-size:14.5px;
+}
+.callout.warn{border-color:var(--amber);background:#FFF6EA;}
+.callout.tip{border-color:var(--lime);background:#F3FBEB;}
+.callout b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+
+/* ===== Code blocks ===== */
+.code-window{
+  margin:18px 0;
+  border-radius:10px;
+  overflow:hidden;
+  border:1px solid #232833;
+  box-shadow:0 8px 24px -12px rgba(0,0,0,.35);
+}
+.code-titlebar{
+  background:#1B2029;
+  color:#8b93a1;
+  font-family:var(--mono);
+  font-size:12px;
+  padding:8px 14px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid #262b35;
+}
+.code-titlebar .dots span{width:9px;height:9px;}
+.code-window pre{
+  margin:0;
+  background:var(--code-bg);
+  color:var(--code-text);
+  padding:16px 18px;
+  overflow-x:auto;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.6;
+}
+.code-window code{font-family:var(--mono);}
+.tok-kw{color:#C792EA;}
+.tok-str{color:#8FD14F;}
+.tok-com{color:#5B6572;}
+.tok-fn{color:#82AAFF;}
+.tok-num{color:#F2A65A;}
+
+.output-window{
+  margin:0 0 18px;
+  border-radius:0 0 10px 10px;
+  overflow:hidden;
+  border:1px solid #dcdcd6;
+  border-top:none;
+  margin-top:-18px;
+}
+.output-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--paper-dim);color:var(--text-dim);
+  padding:6px 14px;border-bottom:1px dashed #dcdcd6;
+}
+.output-window pre{
+  margin:0;background:#fff;color:#2c313a;
+  padding:14px 18px;font-family:var(--mono);font-size:12.8px;
+  overflow-x:auto;
+}
+
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;}
+th,td{border:1px solid var(--line-soft);padding:9px 12px;text-align:left;}
+th{background:var(--paper-dim);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
+tr:nth-child(even){background:#FCFCFB;}
+code.inline{
+  background:#EEEEF8;color:#4a4de0;
+  padding:2px 6px;border-radius:5px;font-family:var(--mono);font-size:.9em;
+}
+
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;}
+.pill{
+  font-family:var(--mono);font-size:12px;
+  background:var(--panel);color:#e7e9ec;
+  padding:6px 12px;border-radius:6px;
+}
+
+footer{
+  border-top:1px solid var(--line-soft);
+  padding:40px 48px;
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--text-dim);
+  text-align:center;
+}
+
+::selection{background:var(--lime);color:#0F1319;}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line-soft);}
+  main{padding:24px;}
+  .hero h1{font-size:36px;}
+}
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <div class="chrome-bar">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="url-bar">https://learn.local/playwright-python/complete-guide</div>
+  </div>
+  <div class="chrome-tabs">
+    <a href="#intro" class="active">Intro</a>
+    <a href="#setup">Setup</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#first-script">First Script</a>
+    <a href="#locators">Locators</a>
+    <a href="#actions">Actions</a>
+    <a href="#waiting">Waiting</a>
+    <a href="#assertions">Assertions</a>
+    <a href="#pytest">Pytest</a>
+    <a href="#advanced">Advanced</a>
+    <a href="#pom">POM</a>
+    <a href="#debug">Debugging</a>
+    <a href="#ci">CI/CD</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <h4>Getting Started</h4>
+    <ul>
+      <li><a href="#intro">1. Introduction</a></li>
+      <li><a href="#why">2. Why Playwright</a></li>
+      <li><a href="#setup">3. Installation &amp; Setup</a></li>
+      <li><a href="#architecture">4. Core Architecture</a></li>
+      <li><a href="#first-script">5. First Script</a></li>
+      <li><a href="#sync-async">6. Sync vs Async API</a></li>
+    </ul>
+    <h4>Finding Elements</h4>
+    <ul>
+      <li><a href="#locators">7. Locators</a></li>
+      <li><a href="#locator-strategies">8. Locator Strategies</a></li>
+      <li><a href="#locator-filtering">9. Filtering &amp; Chaining</a></li>
+    </ul>
+    <h4>Interacting</h4>
+    <ul>
+      <li><a href="#actions">10. Actions</a></li>
+      <li><a href="#forms">11. Forms &amp; Inputs</a></li>
+      <li><a href="#keyboard-mouse">12. Keyboard &amp; Mouse</a></li>
+      <li><a href="#waiting">13. Auto-Waiting</a></li>
+    </ul>
+    <h4>Verifying</h4>
+    <ul>
+      <li><a href="#assertions">14. Assertions (expect)</a></li>
+      <li><a href="#screenshots">15. Screenshots &amp; PDFs</a></li>
+    </ul>
+    <h4>Real World Scenarios</h4>
+    <ul>
+      <li><a href="#multi-page">16. Tabs &amp; Windows</a></li>
+      <li><a href="#iframes">17. Frames</a></li>
+      <li><a href="#dialogs">18. Dialogs / Alerts</a></li>
+      <li><a href="#files">19. File Upload / Download</a></li>
+      <li><a href="#network">20. Network Interception</a></li>
+      <li><a href="#auth">21. Authentication &amp; State</a></li>
+      <li><a href="#emulation">22. Device Emulation</a></li>
+    </ul>
+    <h4>Testing Framework</h4>
+    <ul>
+      <li><a href="#pytest">23. Pytest-Playwright</a></li>
+      <li><a href="#fixtures">24. Fixtures &amp; Hooks</a></li>
+      <li><a href="#pom">25. Page Object Model</a></li>
+      <li><a href="#parallel">26. Parallel Execution</a></li>
+    </ul>
+    <h4>Mastery</h4>
+    <ul>
+      <li><a href="#debug">27. Debugging Tools</a></li>
+      <li><a href="#ci">28. CI/CD Integration</a></li>
+      <li><a href="#bestpractices">29. Best Practices</a></li>
+      <li><a href="#errors">30. Common Errors</a></li>
+      <li><a href="#cheatsheet">31. Cheat Sheet</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <div class="hero" id="intro">
+      <div class="eyebrow">Complete Learning Notes · Python Edition</div>
+      <h1>Playwright with <em>Python</em></h1>
+      <p class="lead">A from-scratch, in-depth reference for browser automation and end-to-end testing with Playwright's Python bindings — covering setup, core concepts, every interaction API, real-world scenarios, the pytest integration, and production practices.</p>
+      <div class="badges">
+        <span class="badge">Chromium · Firefox · WebKit</span>
+        <span class="badge">Sync &amp; Async API</span>
+        <span class="badge">pytest-playwright</span>
+        <span class="badge">Auto-waiting</span>
+        <span class="badge">Trace Viewer</span>
+      </div>
+    </div>
+
+    <!-- ============ 1. INTRODUCTION ============ -->
+    <section class="topic" id="intro-body">
+      <h2><span class="num">01</span> What is Playwright?</h2>
+      <p><b>Playwright</b> is an open-source browser automation library originally built by Microsoft (by the same team that created Puppeteer). It lets you control real browsers — <b>Chromium</b>, <b>Firefox</b>, and <b>WebKit</b> (Safari's engine) — programmatically, using a single, consistent API. It's used for two main purposes:</p>
+      <ul>
+        <li><b>End-to-end (E2E) testing</b> — simulating real user behaviour on a web app to verify it works correctly.</li>
+        <li><b>Web scraping / automation</b> — filling forms, clicking buttons, extracting data, generating PDFs/screenshots, and automating repetitive browser tasks.</li>
+      </ul>
+      <p>Playwright ships official language bindings for <b>Python, JavaScript/TypeScript, Java, and .NET</b>. Under the hood, every binding talks to the same Node.js-driven browser automation engine over a WebSocket protocol, so behaviour is consistent across languages.</p>
+
+      <div class="callout tip">
+        <b>Key Idea</b>
+        Playwright drives <em>real, patched browsers</em> shipped with the library itself — not a browser you already have installed (though it can use those too, via <code class="inline">channel="chrome"</code>). This gives it fine-grained control and stability that traditional Selenium/WebDriver-based tools often lack.
+      </div>
+    </section>
+
+    <!-- ============ 2. WHY PLAYWRIGHT ============ -->
+    <section class="topic" id="why">
+      <h2><span class="num">02</span> Why Playwright over Selenium?</h2>
+      <table>
+        <tr><th>Feature</th><th>Playwright</th><th>Selenium</th></tr>
+        <tr><td>Auto-waiting</td><td>Built-in — waits for elements to be actionable</td><td>Manual waits / explicit waits needed</td></tr>
+        <tr><td>Browser engines</td><td>Chromium, Firefox, WebKit (real engine, not just Safari on Mac)</td><td>Chrome, Firefox, Edge, Safari (via drivers)</td></tr>
+        <tr><td>Architecture</td><td>Single WebSocket connection, low latency</td><td>HTTP JSON Wire Protocol per command</td></tr>
+        <tr><td>Multiple tabs/contexts</td><td>Native, isolated <code class="inline">BrowserContext</code></td><td>Harder, needs separate driver sessions</td></tr>
+        <tr><td>Network interception</td><td>Built-in <code class="inline">route()</code> API</td><td>Requires proxy tools like BrowserMob</td></tr>
+        <tr><td>Test runner</td><td>Ships with <code class="inline">pytest-playwright</code></td><td>No official runner; uses unittest/pytest separately</td></tr>
+        <tr><td>Debugging</td><td>Trace Viewer, Inspector, Codegen</td><td>Limited built-in tooling</td></tr>
+        <tr><td>Mobile emulation</td><td>Built-in device descriptors</td><td>Limited</td></tr>
+      </table>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 3. SETUP ============ -->
+    <section class="topic" id="setup">
+      <h2><span class="num">03</span> Installation &amp; Setup</h2>
+      <p>Playwright for Python requires <b>Python 3.8+</b>. Installation happens in two steps: install the pip package, then download the browser binaries.</p>
+
+      <h3>Step 1 — Create a virtual environment (recommended)</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code><span class="tok-com"># create and activate a venv</span>
+python -m venv venv
+source venv/bin/activate        <span class="tok-com"># macOS/Linux</span>
+venv\Scripts\activate           <span class="tok-com"># Windows</span></code></pre>
+      </div>
+
+      <h3>Step 2 — Install the package</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>pip install playwright
+<span class="tok-com"># installs the actual browser binaries (Chromium, Firefox, WebKit)</span>
+playwright install</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Downloading Chromium 123.0.6312.4 (playwright build v1105) ...
+Downloading Firefox 124.0 (playwright build v1461) ...
+Downloading Webkit 17.4 (playwright build v1988) ...
+Playwright Host validation warning: ...
+Browsers installed successfully.</pre>
+      </div>
+
+      <div class="callout">
+        <b>Optional</b>
+        Install only one browser with <code class="inline">playwright install chromium</code>. On Linux CI images you may also need <code class="inline">playwright install-deps</code> to install OS-level shared libraries the browsers depend on.
+      </div>
+
+      <h3>Step 3 — Install the pytest plugin (for test automation)</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>pip install pytest-playwright</code></pre>
+      </div>
+
+      <h3>Step 4 — Verify installation</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>python -c "import playwright; print(playwright.__name__)"
+playwright --version</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>playwright
+Version 1.45.0</pre>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 4. ARCHITECTURE ============ -->
+    <section class="topic" id="architecture">
+      <h2><span class="num">04</span> Core Architecture: Playwright → Browser → Context → Page</h2>
+      <p>Understanding this object hierarchy is the single most important concept before writing any script:</p>
+      <ol>
+        <li><b>Playwright object</b> — the entry point, started via <code class="inline">sync_playwright()</code> or <code class="inline">async_playwright()</code>. Gives access to <code class="inline">.chromium</code>, <code class="inline">.firefox</code>, <code class="inline">.webkit</code>.</li>
+        <li><b>Browser</b> — a single running browser process (e.g. one Chromium instance). Launched with <code class="inline">.launch()</code>.</li>
+        <li><b>BrowserContext</b> — an <i>isolated</i> incognito-like session inside a browser. Has its own cookies, localStorage, cache. You can create many contexts from one browser — this is how Playwright achieves parallel, isolated tests without launching a new browser each time.</li>
+        <li><b>Page</b> — a single tab/page inside a context. Most of your automation code (clicking, filling forms, navigating) happens on a <code class="inline">Page</code> object.</li>
+        <li><b>Frame</b> — a page can contain iframes; each is a <code class="inline">Frame</code> object, and the main page itself is also technically a frame (<code class="inline">page.main_frame</code>).</li>
+      </ol>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>hierarchy.txt</div>
+        <pre><code>Playwright
+ └── Browser (chromium / firefox / webkit)
+      └── BrowserContext  (isolated session — cookies, storage)
+           └── Page  (a tab)
+                └── Frame(s)  (iframes)
+                     └── Locator / ElementHandle</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Why contexts matter</b>
+        Instead of launching a new browser for every test (slow), Playwright best practice is to launch <b>one Browser</b> and create a <b>new BrowserContext per test</b>. This gives full isolation (fresh cookies/storage) at a fraction of the cost of a new browser process.
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 5. FIRST SCRIPT ============ -->
+    <section class="topic" id="first-script">
+      <h2><span class="num">05</span> Your First Script</h2>
+      <p>The classic Playwright entry point is a context manager, <code class="inline">sync_playwright()</code>, which handles startup and cleanup of the driver process automatically.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>first_script.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> sync_playwright
+
+<span class="tok-kw">with</span> sync_playwright() <span class="tok-kw">as</span> p:
+    browser = p.chromium.launch(headless=<span class="tok-kw">False</span>)   <span class="tok-com"># launch visible browser</span>
+    context = browser.new_context()
+    page = context.new_page()
+
+    page.goto(<span class="tok-str">"https://example.com"</span>)
+    print(page.title())                          <span class="tok-com"># prints page title</span>
+    page.screenshot(path=<span class="tok-str">"example.png"</span>)
+
+    browser.close()</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Example Domain</pre>
+      </div>
+      <p>Breakdown of what happened:</p>
+      <ul>
+        <li><code class="inline">p.chromium.launch(headless=False)</code> — starts a visible Chromium instance. Default is <code class="inline">headless=True</code> (no visible UI, faster — used in CI).</li>
+        <li><code class="inline">browser.new_context()</code> — creates an isolated session.</li>
+        <li><code class="inline">context.new_page()</code> — opens a new tab.</li>
+        <li><code class="inline">page.goto(url)</code> — navigates and automatically waits for the <code class="inline">load</code> event.</li>
+        <li><code class="inline">browser.close()</code> — always close to free resources; the <code class="inline">with</code> block also stops the Playwright driver on exit.</li>
+      </ul>
+
+      <div class="callout warn">
+        <b>Common Mistake</b>
+        Forgetting <code class="inline">browser.close()</code> leaves orphaned browser processes running, especially in headless/CI scripts. Always wrap in <code class="inline">try/finally</code> or use context managers.
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 6. SYNC vs ASYNC ============ -->
+    <section class="topic" id="sync-async">
+      <h2><span class="num">06</span> Sync vs Async API</h2>
+      <p>Playwright Python offers two flavours of the exact same API surface:</p>
+      <ul>
+        <li><code class="inline">playwright.sync_api</code> — blocking, simple, ideal for scripts and pytest tests (what most tutorials/tests use).</li>
+        <li><code class="inline">playwright.async_api</code> — non-blocking, built on <code class="inline">asyncio</code>, ideal when integrating into async frameworks (FastAPI, aiohttp) or running many pages concurrently.</li>
+      </ul>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>async_script.py</div>
+        <pre><code><span class="tok-kw">import</span> asyncio
+<span class="tok-kw">from</span> playwright.async_api <span class="tok-kw">import</span> async_playwright
+
+<span class="tok-kw">async def</span> <span class="tok-fn">main</span>():
+    <span class="tok-kw">async with</span> async_playwright() <span class="tok-kw">as</span> p:
+        browser = <span class="tok-kw">await</span> p.chromium.launch()
+        page = <span class="tok-kw">await</span> browser.new_page()
+        <span class="tok-kw">await</span> page.goto(<span class="tok-str">"https://example.com"</span>)
+        print(<span class="tok-kw">await</span> page.title())
+        <span class="tok-kw">await</span> browser.close()
+
+asyncio.run(main())</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Example Domain</pre>
+      </div>
+
+      <table>
+        <tr><th>Aspect</th><th>Sync API</th><th>Async API</th></tr>
+        <tr><td>Ease of use</td><td>Simple, no <code class="inline">await</code></td><td>Needs <code class="inline">async/await</code> everywhere</td></tr>
+        <tr><td>Concurrency</td><td>One action at a time</td><td>Can drive many pages concurrently with <code class="inline">asyncio.gather()</code></td></tr>
+        <tr><td>pytest integration</td><td><code class="inline">pytest-playwright</code> (recommended)</td><td>Needs <code class="inline">pytest-asyncio</code> manually</td></tr>
+        <tr><td>Best for</td><td>Test suites, simple scripts</td><td>High-throughput scraping, async apps</td></tr>
+      </table>
+      <p>This tutorial uses the <b>sync API</b> for all examples (industry-standard for test suites) unless stated otherwise.</p>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 7/8/9 LOCATORS ============ -->
+    <section class="topic" id="locators">
+      <h2><span class="num">07</span> Locators — The Heart of Playwright</h2>
+      <p>A <b>Locator</b> represents a way to find element(s) on the page <i>at the time an action is performed</i> — not a reference to a specific DOM node at creation time. This is the key difference from older <code class="inline">ElementHandle</code>-based approaches: locators are <b>lazy</b> and <b>auto-retrying</b>. Every time you call <code class="inline">.click()</code>, <code class="inline">.fill()</code>, etc., Playwright re-queries the DOM and waits until the element is actionable.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>locators_basic.py</div>
+        <pre><code>locator = page.locator(<span class="tok-str">"button#submit"</span>)   <span class="tok-com"># just describes HOW to find it</span>
+locator.click()                             <span class="tok-com"># NOW it finds + waits + clicks</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Best Practice</b>
+        Prefer Playwright's <b>recommended user-facing locators</b> (role, text, label, placeholder, test-id) over raw CSS/XPath. They mimic how real users and assistive technology find elements, and are far more resilient to markup changes.
+      </div>
+    </section>
+
+    <section class="topic" id="locator-strategies">
+      <h2><span class="num">08</span> Locator Strategies (in depth)</h2>
+
+      <h3>1. get_by_role — the most recommended</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Submit"</span>).click()
+page.get_by_role(<span class="tok-str">"heading"</span>, name=<span class="tok-str">"Welcome"</span>, level=<span class="tok-num">1</span>)
+page.get_by_role(<span class="tok-str">"checkbox"</span>, name=<span class="tok-str">"Accept terms"</span>).check()
+page.get_by_role(<span class="tok-str">"link"</span>, name=<span class="tok-str">"Sign in"</span>).click()</code></pre>
+      </div>
+      <p>Matches elements by their <b>ARIA role</b> (button, link, heading, checkbox, textbox, etc.) — exactly how screen readers perceive the page.</p>
+
+      <h3>2. get_by_text</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.get_by_text(<span class="tok-str">"Log in"</span>)                      <span class="tok-com"># substring match</span>
+page.get_by_text(<span class="tok-str">"Log in"</span>, exact=<span class="tok-kw">True</span>)          <span class="tok-com"># exact match</span></code></pre>
+      </div>
+
+      <h3>3. get_by_label — form fields via their &lt;label&gt;</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.get_by_label(<span class="tok-str">"Password"</span>).fill(<span class="tok-str">"Secret123"</span>)</code></pre>
+      </div>
+
+      <h3>4. get_by_placeholder</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.get_by_placeholder(<span class="tok-str">"Enter your email"</span>).fill(<span class="tok-str">"a@b.com"</span>)</code></pre>
+      </div>
+
+      <h3>5. get_by_test_id — most stable, needs app cooperation</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code><span class="tok-com"># HTML: &lt;div data-testid="cart-total"&gt;</span>
+page.get_by_test_id(<span class="tok-str">"cart-total"</span>)</code></pre>
+      </div>
+
+      <h3>6. get_by_alt_text &amp; get_by_title</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.get_by_alt_text(<span class="tok-str">"Company Logo"</span>)
+page.get_by_title(<span class="tok-str">"Close dialog"</span>)</code></pre>
+      </div>
+
+      <h3>7. CSS &amp; XPath (fallback, use sparingly)</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.locator(<span class="tok-str">"div.card > button.buy"</span>)
+page.locator(<span class="tok-str">"//button[@id='submit']"</span>)      <span class="tok-com"># xpath must be prefixed contextually or auto-detected</span></code></pre>
+      </div>
+
+      <table>
+        <tr><th>Locator</th><th>Matches on</th><th>Use when</th></tr>
+        <tr><td><code class="inline">get_by_role</code></td><td>ARIA role + accessible name</td><td>Buttons, links, inputs, headings — first choice always</td></tr>
+        <tr><td><code class="inline">get_by_text</code></td><td>Visible text</td><td>Static text, non-interactive content</td></tr>
+        <tr><td><code class="inline">get_by_label</code></td><td>Associated &lt;label&gt;</td><td>Form fields with proper labels</td></tr>
+        <tr><td><code class="inline">get_by_placeholder</code></td><td>Placeholder attribute</td><td>Inputs without labels</td></tr>
+        <tr><td><code class="inline">get_by_test_id</code></td><td>data-testid attribute</td><td>Complex apps with unstable DOM/text</td></tr>
+        <tr><td><code class="inline">locator(css/xpath)</code></td><td>Raw selector</td><td>Last resort, legacy apps</td></tr>
+      </table>
+    </section>
+
+    <section class="topic" id="locator-filtering">
+      <h2><span class="num">09</span> Filtering, Chaining &amp; Multiple Elements</h2>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>filtering.py</div>
+        <pre><code><span class="tok-com"># Chaining: scope a locator inside another</span>
+row = page.locator(<span class="tok-str">"tr"</span>).filter(has_text=<span class="tok-str">"Product A"</span>)
+row.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Delete"</span>).click()
+
+<span class="tok-com"># filter() by another locator being present</span>
+page.locator(<span class="tok-str">"li"</span>).filter(has=page.locator(<span class="tok-str">"button.buy"</span>))
+
+<span class="tok-com"># nth() - index into multiple matches (0-based)</span>
+page.locator(<span class="tok-str">".product-card"</span>).nth(<span class="tok-num">2</span>).click()
+page.locator(<span class="tok-str">".product-card"</span>).first.click()
+page.locator(<span class="tok-str">".product-card"</span>).last.click()
+
+<span class="tok-com"># count() - how many matches</span>
+count = page.locator(<span class="tok-str">".product-card"</span>).count()
+print(count)
+
+<span class="tok-com"># all() - loop through every matched element</span>
+<span class="tok-kw">for</span> card <span class="tok-kw">in</span> page.locator(<span class="tok-str">".product-card"</span>).all():
+    print(card.text_content())</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>6
+Wireless Mouse - $19.99
+Mechanical Keyboard - $59.99
+USB-C Hub - $24.50
+...</pre>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 10/11/12 ACTIONS ============ -->
+    <section class="topic" id="actions">
+      <h2><span class="num">10</span> Actions — Interacting with Elements</h2>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>actions.py</div>
+        <pre><code>page.goto(<span class="tok-str">"https://example.com/form"</span>)
+
+page.locator(<span class="tok-str">"#name"</span>).click()                       <span class="tok-com"># click</span>
+page.locator(<span class="tok-str">"#name"</span>).dblclick()                    <span class="tok-com"># double click</span>
+page.locator(<span class="tok-str">"#menu"</span>).click(button=<span class="tok-str">"right"</span>)         <span class="tok-com"># right click</span>
+page.locator(<span class="tok-str">"#name"</span>).fill(<span class="tok-str">"John Doe"</span>)               <span class="tok-com"># clear + type instantly</span>
+page.locator(<span class="tok-str">"#name"</span>).type(<span class="tok-str">"John"</span>, delay=<span class="tok-num">100</span>)         <span class="tok-com"># type char-by-char (real keystrokes)</span>
+page.locator(<span class="tok-str">"#terms"</span>).check()                       <span class="tok-com"># check a checkbox</span>
+page.locator(<span class="tok-str">"#terms"</span>).uncheck()                     <span class="tok-com"># uncheck</span>
+page.locator(<span class="tok-str">"#country"</span>).select_option(<span class="tok-str">"IN"</span>)          <span class="tok-com"># dropdown by value</span>
+page.locator(<span class="tok-str">"#country"</span>).select_option(label=<span class="tok-str">"India"</span>)  <span class="tok-com"># dropdown by visible label</span>
+page.locator(<span class="tok-str">"#profile-pic"</span>).hover()                 <span class="tok-com"># hover (mouseover)</span>
+page.locator(<span class="tok-str">"#source"</span>).drag_to(page.locator(<span class="tok-str">"#target"</span>))  <span class="tok-com"># drag and drop</span>
+page.locator(<span class="tok-str">"#file-input"</span>).set_input_files(<span class="tok-str">"resume.pdf"</span>)  <span class="tok-com"># upload</span>
+page.locator(<span class="tok-str">"body"</span>).press(<span class="tok-str">"Escape"</span>)                <span class="tok-com"># press a key</span>
+page.locator(<span class="tok-str">"#slider"</span>).focus()                      <span class="tok-com"># focus element</span></code></pre>
+      </div>
+
+      <table>
+        <tr><th>Method</th><th>Description</th></tr>
+        <tr><td><code class="inline">.click()</code></td><td>Waits for actionability, scrolls into view, clicks center point</td></tr>
+        <tr><td><code class="inline">.fill(text)</code></td><td>Focuses, clears existing value, sets new value instantly (fires input events)</td></tr>
+        <tr><td><code class="inline">.type(text)</code></td><td>Simulates real keystrokes one at a time — needed for JS keyup/keydown listeners</td></tr>
+        <tr><td><code class="inline">.check() / .uncheck()</code></td><td>For checkboxes/radios; idempotent (no-op if already in that state)</td></tr>
+        <tr><td><code class="inline">.select_option()</code></td><td>Choose from a native <code class="inline">&lt;select&gt;</code></td></tr>
+        <tr><td><code class="inline">.set_input_files()</code></td><td>Attach files to <code class="inline">&lt;input type="file"&gt;</code>, even if hidden</td></tr>
+        <tr><td><code class="inline">.drag_to()</code></td><td>Full drag-and-drop gesture between two locators</td></tr>
+      </table>
+
+      <div class="callout warn">
+        <b>fill() vs type()</b>
+        Use <code class="inline">fill()</code> by default — it's fast and reliable. Only use <code class="inline">type()</code> when the page has JavaScript that reacts to individual keystrokes (e.g. autocomplete/search-as-you-type widgets), since <code class="inline">fill()</code> sets the value directly rather than simulating each key.
+      </div>
+    </section>
+
+    <section class="topic" id="forms">
+      <h2><span class="num">11</span> Forms — Full Working Example</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>form_fill.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> sync_playwright
+
+<span class="tok-kw">with</span> sync_playwright() <span class="tok-kw">as</span> p:
+    browser = p.chromium.launch(headless=<span class="tok-kw">True</span>)
+    page = browser.new_page()
+    page.goto(<span class="tok-str">"https://demoqa.com/automation-practice-form"</span>)
+
+    page.get_by_placeholder(<span class="tok-str">"First Name"</span>).fill(<span class="tok-str">"Alex"</span>)
+    page.get_by_placeholder(<span class="tok-str">"Last Name"</span>).fill(<span class="tok-str">"Rivera"</span>)
+    page.get_by_placeholder(<span class="tok-str">"name@example.com"</span>).fill(<span class="tok-str">"alex@example.com"</span>)
+    page.get_by_text(<span class="tok-str">"Male"</span>).click()
+    page.get_by_placeholder(<span class="tok-str">"Mobile Number"</span>).fill(<span class="tok-str">"9876543210"</span>)
+
+    page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Submit"</span>).click()
+
+    print(<span class="tok-str">"Form submitted!"</span>)
+    browser.close()</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Form submitted!</pre>
+      </div>
+    </section>
+
+    <section class="topic" id="keyboard-mouse">
+      <h2><span class="num">12</span> Keyboard &amp; Mouse Low-Level APIs</h2>
+      <p>Beyond locator actions, Playwright exposes raw <code class="inline">page.keyboard</code> and <code class="inline">page.mouse</code> objects for fine-grained control (e.g. keyboard shortcuts, custom drag paths, canvas drawing).</p>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code><span class="tok-com"># Keyboard</span>
+page.keyboard.press(<span class="tok-str">"Control+A"</span>)
+page.keyboard.type(<span class="tok-str">"Hello World"</span>)
+page.keyboard.down(<span class="tok-str">"Shift"</span>)
+page.keyboard.press(<span class="tok-str">"ArrowRight"</span>)
+page.keyboard.up(<span class="tok-str">"Shift"</span>)
+
+<span class="tok-com"># Mouse</span>
+page.mouse.move(<span class="tok-num">100</span>, <span class="tok-num">200</span>)
+page.mouse.down()
+page.mouse.move(<span class="tok-num">300</span>, <span class="tok-num">400</span>)
+page.mouse.up()
+page.mouse.wheel(<span class="tok-num">0</span>, <span class="tok-num">500</span>)   <span class="tok-com"># scroll down 500px</span></code></pre>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 13 WAITING ============ -->
+    <section class="topic" id="waiting">
+      <h2><span class="num">13</span> Auto-Waiting &amp; Explicit Waits</h2>
+      <p>Playwright's biggest advantage: before performing any action, it automatically waits (up to a timeout, default <b>30s</b>) for the element to satisfy a set of <b>actionability checks</b>:</p>
+      <div class="pill-row">
+        <span class="pill">Attached to DOM</span>
+        <span class="pill">Visible</span>
+        <span class="pill">Stable (not animating)</span>
+        <span class="pill">Receives Events</span>
+        <span class="pill">Enabled</span>
+      </div>
+      <p>This eliminates the classic <code class="inline">time.sleep()</code> or manual <code class="inline">WebDriverWait</code> boilerplate needed in Selenium.</p>
+
+      <h3>Explicit waits when needed</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code><span class="tok-com"># Wait for navigation / network</span>
+page.wait_for_url(<span class="tok-str">"**/dashboard"</span>)
+page.wait_for_load_state(<span class="tok-str">"networkidle"</span>)   <span class="tok-com"># domcontentloaded | load | networkidle</span>
+
+<span class="tok-com"># Wait for a specific element state</span>
+page.locator(<span class="tok-str">"#spinner"</span>).wait_for(state=<span class="tok-str">"hidden"</span>)
+page.locator(<span class="tok-str">"#result"</span>).wait_for(state=<span class="tok-str">"visible"</span>)
+
+<span class="tok-com"># Wait for a custom condition / JS function</span>
+page.wait_for_function(<span class="tok-str">"() => document.title === 'Ready'"</span>)
+
+<span class="tok-com"># Wait for a specific network response</span>
+<span class="tok-kw">with</span> page.expect_response(<span class="tok-str">"**/api/data"</span>) <span class="tok-kw">as</span> resp_info:
+    page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Load"</span>).click()
+response = resp_info.value
+print(response.status)
+
+<span class="tok-com"># Set default timeout for whole page</span>
+page.set_default_timeout(<span class="tok-num">10000</span>)  <span class="tok-com"># 10s</span></code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>200</pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Anti-pattern</b>
+        Avoid <code class="inline">time.sleep(5)</code> — it's slow and flaky. Always prefer Playwright's built-in waiting mechanisms (<code class="inline">wait_for_*</code>, auto-waiting locators, <code class="inline">expect()</code>).
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 14 ASSERTIONS ============ -->
+    <section class="topic" id="assertions">
+      <h2><span class="num">14</span> Assertions with <code class="inline" style="font-size:.85em">expect()</code></h2>
+      <p>Playwright's <code class="inline">expect()</code> creates <b>web-first assertions</b> — they automatically retry until the condition passes or the timeout elapses, instead of failing immediately like a plain Python <code class="inline">assert</code>.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>assertions.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> expect
+
+<span class="tok-com"># Element state assertions</span>
+expect(page.locator(<span class="tok-str">"#success-msg"</span>)).to_be_visible()
+expect(page.locator(<span class="tok-str">"#error-msg"</span>)).to_be_hidden()
+expect(page.locator(<span class="tok-str">"#submit"</span>)).to_be_enabled()
+expect(page.locator(<span class="tok-str">"#submit"</span>)).to_be_disabled()
+expect(page.locator(<span class="tok-str">"#terms"</span>)).to_be_checked()
+
+<span class="tok-com"># Text / content assertions</span>
+expect(page.locator(<span class="tok-str">"h1"</span>)).to_have_text(<span class="tok-str">"Welcome back"</span>)
+expect(page.locator(<span class="tok-str">".price"</span>)).to_contain_text(<span class="tok-str">"$"</span>)
+expect(page.locator(<span class="tok-str">"input#email"</span>)).to_have_value(<span class="tok-str">"a@b.com"</span>)
+
+<span class="tok-com"># Count assertions</span>
+expect(page.locator(<span class="tok-str">".product-card"</span>)).to_have_count(<span class="tok-num">6</span>)
+
+<span class="tok-com"># Attribute / class / CSS</span>
+expect(page.locator(<span class="tok-str">"#btn"</span>)).to_have_class(<span class="tok-str">"btn active"</span>)
+expect(page.locator(<span class="tok-str">"#btn"</span>)).to_have_attribute(<span class="tok-str">"aria-pressed"</span>, <span class="tok-str">"true"</span>)
+
+<span class="tok-com"># Page-level assertions</span>
+expect(page).to_have_title(<span class="tok-str">"Dashboard"</span>)
+expect(page).to_have_url(<span class="tok-str">"https://example.com/dashboard"</span>)</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output (on failure, retries then raises)</div>
+        <pre>AssertionError: Locator expected to have text "Welcome back"
+Actual value: "Welcome, guest"
+Call log:
+  - expect.to_have_text with timeout 5000ms
+  - waiting for locator("h1")
+  - 8 retries...</pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Rule of Thumb</b>
+        Always use <code class="inline">expect()</code> instead of manually reading <code class="inline">.text_content()</code> and asserting with plain <code class="inline">assert</code> — the retry-until-timeout behavior is what makes Playwright tests non-flaky.
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 15 SCREENSHOTS/PDF ============ -->
+    <section class="topic" id="screenshots">
+      <h2><span class="num">15</span> Screenshots, PDFs &amp; Videos</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>capture.py</div>
+        <pre><code><span class="tok-com"># Full page screenshot</span>
+page.screenshot(path=<span class="tok-str">"full_page.png"</span>, full_page=<span class="tok-kw">True</span>)
+
+<span class="tok-com"># Screenshot of just one element</span>
+page.locator(<span class="tok-str">"#chart"</span>).screenshot(path=<span class="tok-str">"chart.png"</span>)
+
+<span class="tok-com"># PDF export (Chromium only, headless)</span>
+page.pdf(path=<span class="tok-str">"invoice.pdf"</span>, format=<span class="tok-str">"A4"</span>)
+
+<span class="tok-com"># Record video — set when creating the context</span>
+context = browser.new_context(record_video_dir=<span class="tok-str">"videos/"</span>)</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Files created</div>
+        <pre>full_page.png
+chart.png
+invoice.pdf
+videos/3f2a91c8b7....webm</pre>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 16 MULTI PAGE ============ -->
+    <section class="topic" id="multi-page">
+      <h2><span class="num">16</span> Handling Multiple Tabs / Windows</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>new_tab.py</div>
+        <pre><code><span class="tok-com"># A link that opens target="_blank" creates a new Page in the same context</span>
+<span class="tok-kw">with</span> context.expect_page() <span class="tok-kw">as</span> new_page_info:
+    page.get_by_role(<span class="tok-str">"link"</span>, name=<span class="tok-str">"Open in new tab"</span>).click()
+new_page = new_page_info.value
+new_page.wait_for_load_state()
+print(new_page.title())
+
+<span class="tok-com"># List all open pages in a context</span>
+<span class="tok-kw">for</span> pg <span class="tok-kw">in</span> context.pages:
+    print(pg.url)</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Pricing Plans — Acme
+https://acme.com/dashboard
+https://acme.com/pricing</pre>
+      </div>
+    </section>
+
+    <!-- ============ 17 IFRAMES ============ -->
+    <section class="topic" id="iframes">
+      <h2><span class="num">17</span> Handling iframes</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>frames.py</div>
+        <pre><code><span class="tok-com"># By name/URL/index</span>
+frame = page.frame_locator(<span class="tok-str">"iframe#payment-frame"</span>)
+frame.get_by_placeholder(<span class="tok-str">"Card Number"</span>).fill(<span class="tok-str">"4242 4242 4242 4242"</span>)
+frame.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Pay"</span>).click()
+
+<span class="tok-com"># Access raw Frame objects</span>
+<span class="tok-kw">for</span> f <span class="tok-kw">in</span> page.frames:
+    print(f.name, f.url)</code></pre>
+      </div>
+      <div class="callout">
+        <b>Note</b>
+        <code class="inline">frame_locator()</code> returns a <code class="inline">FrameLocator</code>, which behaves like a scoped page — you can call <code class="inline">.locator()</code>, <code class="inline">.get_by_role()</code> etc. on it exactly like on a page. This is the modern, auto-waiting-safe way to interact with iframe content, including nested/cross-origin iframes like payment widgets (Stripe, PayPal).
+      </div>
+    </section>
+
+    <!-- ============ 18 DIALOGS ============ -->
+    <section class="topic" id="dialogs">
+      <h2><span class="num">18</span> Dialogs — alert / confirm / prompt</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>dialogs.py</div>
+        <pre><code><span class="tok-com"># Register handler BEFORE the action that triggers the dialog</span>
+page.on(<span class="tok-str">"dialog"</span>, <span class="tok-kw">lambda</span> dialog: (print(dialog.message), dialog.accept()))
+
+page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Delete Account"</span>).click()  <span class="tok-com"># triggers confirm()</span>
+
+<span class="tok-com"># To dismiss instead:</span>
+<span class="tok-com"># dialog.dismiss()</span>
+
+<span class="tok-com"># To type into a prompt():</span>
+<span class="tok-com"># dialog.accept("my text")</span></code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Are you sure you want to delete your account?</pre>
+      </div>
+      <div class="callout warn">
+        <b>Important</b>
+        Unlike Selenium, Playwright <b>auto-dismisses dialogs by default</b> if no handler is registered — so you must attach a <code class="inline">page.on("dialog", ...)</code> handler beforehand if you need to accept or read one, otherwise your click on the triggering button may hang or the dialog will vanish before you can interact.
+      </div>
+    </section>
+
+    <!-- ============ 19 FILES ============ -->
+    <section class="topic" id="files">
+      <h2><span class="num">19</span> File Upload &amp; Download</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>files.py</div>
+        <pre><code><span class="tok-com"># Upload — works even for visually hidden file inputs</span>
+page.locator(<span class="tok-str">"input[type=file]"</span>).set_input_files(<span class="tok-str">"report.pdf"</span>)
+page.locator(<span class="tok-str">"input[type=file]"</span>).set_input_files([<span class="tok-str">"a.png"</span>, <span class="tok-str">"b.png"</span>])  <span class="tok-com"># multiple</span>
+
+<span class="tok-com"># Download — capture the event triggered by a click</span>
+<span class="tok-kw">with</span> page.expect_download() <span class="tok-kw">as</span> download_info:
+    page.get_by_role(<span class="tok-str">"link"</span>, name=<span class="tok-str">"Download CSV"</span>).click()
+download = download_info.value
+print(download.suggested_filename)
+download.save_as(<span class="tok-str">"./downloads/report.csv"</span>)</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>report-2026-07-18.csv</pre>
+      </div>
+    </section>
+
+    <!-- ============ 20 NETWORK ============ -->
+    <section class="topic" id="network">
+      <h2><span class="num">20</span> Network Interception &amp; API Mocking</h2>
+      <p>Playwright can intercept, inspect, modify, block, or mock every network request the page makes — extremely powerful for testing edge cases (errors, slow networks, empty states) without needing backend support.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>network.py</div>
+        <pre><code><span class="tok-com"># 1. Listening to requests/responses (read-only)</span>
+page.on(<span class="tok-str">"request"</span>, <span class="tok-kw">lambda</span> req: print(<span class="tok-str">">>"</span>, req.method, req.url))
+page.on(<span class="tok-str">"response"</span>, <span class="tok-kw">lambda</span> res: print(<span class="tok-str">"&lt;&lt;"</span>, res.status, res.url))
+
+<span class="tok-com"># 2. Blocking requests (e.g. block all images to speed up tests)</span>
+page.route(<span class="tok-str">"**/*.{png,jpg,jpeg}"</span>, <span class="tok-kw">lambda</span> route: route.abort())
+
+<span class="tok-com"># 3. Mocking an API response</span>
+<span class="tok-kw">def</span> <span class="tok-fn">handle_route</span>(route):
+    route.fulfill(
+        status=<span class="tok-num">200</span>,
+        content_type=<span class="tok-str">"application/json"</span>,
+        body=<span class="tok-str">'{"user": "Test User", "balance": 500}'</span>
+    )
+
+page.route(<span class="tok-str">"**/api/account"</span>, handle_route)
+page.goto(<span class="tok-str">"https://app.example.com/dashboard"</span>)
+
+<span class="tok-com"># 4. Modifying a real request before it goes out</span>
+<span class="tok-kw">def</span> <span class="tok-fn">add_header</span>(route):
+    headers = {**route.request.headers, <span class="tok-str">"x-test-mode"</span>: <span class="tok-str">"true"</span>}
+    route.continue_(headers=headers)
+
+page.route(<span class="tok-str">"**/api/*"</span>, add_header)</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>>> GET https://app.example.com/dashboard
+>> GET https://app.example.com/api/account
+<< 200 https://app.example.com/api/account (mocked)</pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Use Cases</b>
+        Simulate slow/failed APIs (<code class="inline">route.abort("failed")</code>), test loading/error UI states, remove flaky third-party dependencies (ads, analytics) from tests, and speed up suites by blocking unnecessary assets.
+      </div>
+    </section>
+
+    <!-- ============ 21 AUTH ============ -->
+    <section class="topic" id="auth">
+      <h2><span class="num">21</span> Authentication &amp; Storage State (Login Once, Reuse Everywhere)</h2>
+      <p>Logging in through the UI for every single test is slow. Playwright's recommended pattern: <b>log in once</b>, save the authenticated <code class="inline">storage_state</code> (cookies + localStorage) to a JSON file, then reuse it to launch already-logged-in contexts.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>save_auth.py</div>
+        <pre><code><span class="tok-com"># Step 1: Log in once and save state</span>
+<span class="tok-kw">with</span> sync_playwright() <span class="tok-kw">as</span> p:
+    browser = p.chromium.launch()
+    context = browser.new_context()
+    page = context.new_page()
+    page.goto(<span class="tok-str">"https://app.example.com/login"</span>)
+    page.get_by_label(<span class="tok-str">"Email"</span>).fill(<span class="tok-str">"user@example.com"</span>)
+    page.get_by_label(<span class="tok-str">"Password"</span>).fill(<span class="tok-str">"secret"</span>)
+    page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Log in"</span>).click()
+    page.wait_for_url(<span class="tok-str">"**/dashboard"</span>)
+
+    context.storage_state(path=<span class="tok-str">"auth_state.json"</span>)   <span class="tok-com"># save cookies + localStorage</span>
+    browser.close()</code></pre>
+      </div>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>reuse_auth.py</div>
+        <pre><code><span class="tok-com"># Step 2: Reuse it — instantly logged in, no UI login needed</span>
+<span class="tok-kw">with</span> sync_playwright() <span class="tok-kw">as</span> p:
+    browser = p.chromium.launch()
+    context = browser.new_context(storage_state=<span class="tok-str">"auth_state.json"</span>)
+    page = context.new_page()
+    page.goto(<span class="tok-str">"https://app.example.com/dashboard"</span>)
+    print(page.title())   <span class="tok-com"># already authenticated!</span>
+    browser.close()</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>Dashboard — Acme</pre>
+      </div>
+
+      <p>You can also work with cookies directly:</p>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>context.add_cookies([{
+    <span class="tok-str">"name"</span>: <span class="tok-str">"session_id"</span>, <span class="tok-str">"value"</span>: <span class="tok-str">"abc123"</span>,
+    <span class="tok-str">"domain"</span>: <span class="tok-str">"example.com"</span>, <span class="tok-str">"path"</span>: <span class="tok-str">"/"</span>
+}])
+cookies = context.cookies()
+print(cookies)</code></pre>
+      </div>
+    </section>
+
+    <!-- ============ 22 EMULATION ============ -->
+    <section class="topic" id="emulation">
+      <h2><span class="num">22</span> Device &amp; Environment Emulation</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>emulation.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> sync_playwright
+
+<span class="tok-kw">with</span> sync_playwright() <span class="tok-kw">as</span> p:
+    iphone_13 = p.devices[<span class="tok-str">"iPhone 13"</span>]
+    browser = p.webkit.launch()
+    context = browser.new_context(
+        **iphone_13,
+        locale=<span class="tok-str">"en-IN"</span>,
+        timezone_id=<span class="tok-str">"Asia/Kolkata"</span>,
+        geolocation={<span class="tok-str">"latitude"</span>: <span class="tok-num">13.0827</span>, <span class="tok-str">"longitude"</span>: <span class="tok-num">80.2707</span>},
+        permissions=[<span class="tok-str">"geolocation"</span>],
+        color_scheme=<span class="tok-str">"dark"</span>,
+    )
+    page = context.new_page()
+    page.goto(<span class="tok-str">"https://example.com"</span>)
+    print(page.viewport_size)
+    browser.close()
+
+<span class="tok-com"># Or manually set viewport without a device preset</span>
+context = browser.new_context(viewport={<span class="tok-str">"width"</span>: <span class="tok-num">1280</span>, <span class="tok-str">"height"</span>: <span class="tok-num">800</span>})</code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>{'width': 390, 'height': 844}</pre>
+      </div>
+      <p>Playwright ships <code class="inline">p.devices</code> with 100+ preset device profiles (viewport, user agent, touch support, device scale factor) for iPhones, Pixels, iPads, and more.</p>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 23 PYTEST ============ -->
+    <section class="topic" id="pytest">
+      <h2><span class="num">23</span> pytest-playwright — The Testing Framework</h2>
+      <p>The <code class="inline">pytest-playwright</code> plugin provides ready-made fixtures (<code class="inline">page</code>, <code class="inline">context</code>, <code class="inline">browser</code>) so you never manually launch/close browsers in every test.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>test_login.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> Page, expect
+
+<span class="tok-kw">def</span> <span class="tok-fn">test_successful_login</span>(page: Page):
+    page.goto(<span class="tok-str">"https://app.example.com/login"</span>)
+    page.get_by_label(<span class="tok-str">"Email"</span>).fill(<span class="tok-str">"user@example.com"</span>)
+    page.get_by_label(<span class="tok-str">"Password"</span>).fill(<span class="tok-str">"secret123"</span>)
+    page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Log in"</span>).click()
+
+    expect(page).to_have_url(<span class="tok-str">"https://app.example.com/dashboard"</span>)
+    expect(page.get_by_text(<span class="tok-str">"Welcome back"</span>)).to_be_visible()
+
+<span class="tok-kw">def</span> <span class="tok-fn">test_invalid_login_shows_error</span>(page: Page):
+    page.goto(<span class="tok-str">"https://app.example.com/login"</span>)
+    page.get_by_label(<span class="tok-str">"Email"</span>).fill(<span class="tok-str">"wrong@example.com"</span>)
+    page.get_by_label(<span class="tok-str">"Password"</span>).fill(<span class="tok-str">"badpass"</span>)
+    page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Log in"</span>).click()
+
+    expect(page.get_by_text(<span class="tok-str">"Invalid credentials"</span>)).to_be_visible()</code></pre>
+      </div>
+
+      <h3>Running tests</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>pytest                                 <span class="tok-com"># run all tests, headless by default</span>
+pytest --headed                        <span class="tok-com"># show the browser window</span>
+pytest --browser firefox               <span class="tok-com"># choose engine</span>
+pytest --browser webkit --headed
+pytest -k test_login                   <span class="tok-com"># run tests matching a name</span>
+pytest --slowmo 500                    <span class="tok-com"># slow down actions by 500ms — great for demos</span>
+pytest --video=on --screenshot=on      <span class="tok-com"># capture artifacts</span>
+pytest --tracing=on                    <span class="tok-com"># record trace for Trace Viewer</span></code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>================ test session starts ================
+collected 2 items
+
+test_login.py::test_successful_login PASSED       [ 50%]
+test_login.py::test_invalid_login_shows_error PASSED [100%]
+
+================ 2 passed in 3.14s ===================</pre>
+      </div>
+
+      <table>
+        <tr><th>Fixture</th><th>Scope</th><th>Description</th></tr>
+        <tr><td><code class="inline">page</code></td><td>function</td><td>Fresh Page in a fresh context — most commonly injected fixture</td></tr>
+        <tr><td><code class="inline">context</code></td><td>function</td><td>The BrowserContext backing that page</td></tr>
+        <tr><td><code class="inline">browser</code></td><td>session</td><td>Shared browser instance across the whole run</td></tr>
+        <tr><td><code class="inline">browser_name</code></td><td>session</td><td>String of current browser being tested</td></tr>
+        <tr><td><code class="inline">playwright</code></td><td>session</td><td>Raw Playwright driver object</td></tr>
+      </table>
+    </section>
+
+    <!-- ============ 24 FIXTURES ============ -->
+    <section class="topic" id="fixtures">
+      <h2><span class="num">24</span> Custom Fixtures, Hooks &amp; Parameterization</h2>
+
+      <h3>conftest.py — sharing setup across tests</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>conftest.py</div>
+        <pre><code><span class="tok-kw">import</span> pytest
+<span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> Page
+
+<span class="tok-com"># Override default context to always start authenticated</span>
+@pytest.fixture(scope=<span class="tok-str">"function"</span>)
+<span class="tok-kw">def</span> <span class="tok-fn">context</span>(browser):
+    ctx = browser.new_context(storage_state=<span class="tok-str">"auth_state.json"</span>)
+    <span class="tok-kw">yield</span> ctx
+    ctx.close()
+
+<span class="tok-com"># Custom reusable fixture: a logged-in page landing on dashboard</span>
+@pytest.fixture
+<span class="tok-kw">def</span> <span class="tok-fn">dashboard_page</span>(page: Page):
+    page.goto(<span class="tok-str">"https://app.example.com/dashboard"</span>)
+    <span class="tok-kw">yield</span> page</code></pre>
+      </div>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>test_dashboard.py</div>
+        <pre><code><span class="tok-kw">def</span> <span class="tok-fn">test_widgets_visible</span>(dashboard_page):
+    <span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> expect
+    expect(dashboard_page.get_by_text(<span class="tok-str">"Revenue"</span>)).to_be_visible()</code></pre>
+      </div>
+
+      <h3>Parameterizing tests (e.g. run across multiple users)</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>@pytest.mark.parametrize(<span class="tok-str">"email,password"</span>, [
+    (<span class="tok-str">"admin@example.com"</span>, <span class="tok-str">"adminpass"</span>),
+    (<span class="tok-str">"user@example.com"</span>, <span class="tok-str">"userpass"</span>),
+])
+<span class="tok-kw">def</span> <span class="tok-fn">test_login_multiple_roles</span>(page, email, password):
+    page.goto(<span class="tok-str">"https://app.example.com/login"</span>)
+    page.get_by_label(<span class="tok-str">"Email"</span>).fill(email)
+    page.get_by_label(<span class="tok-str">"Password"</span>).fill(password)
+    page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Log in"</span>).click()</code></pre>
+      </div>
+
+      <h3>playwright.config via pytest.ini / pyproject.toml</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>pytest.ini</div>
+        <pre><code>[pytest]
+addopts = --browser chromium --browser firefox --headed
+base_url = https://app.example.com</code></pre>
+      </div>
+      <p>With <code class="inline">base_url</code> set, use relative navigation: <code class="inline">page.goto("/dashboard")</code>.</p>
+    </section>
+
+    <!-- ============ 25 POM ============ -->
+    <section class="topic" id="pom">
+      <h2><span class="num">25</span> Page Object Model (POM)</h2>
+      <p>POM is a design pattern that separates <b>page structure/interactions</b> (locators + methods) from <b>test logic</b> (assertions + flow). This makes tests readable and locators reusable/maintainable in one place.</p>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>pages/login_page.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> Page
+
+<span class="tok-kw">class</span> <span class="tok-fn">LoginPage</span>:
+    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(self, page: Page):
+        self.page = page
+        self.email_input = page.get_by_label(<span class="tok-str">"Email"</span>)
+        self.password_input = page.get_by_label(<span class="tok-str">"Password"</span>)
+        self.login_button = page.get_by_role(<span class="tok-str">"button"</span>, name=<span class="tok-str">"Log in"</span>)
+        self.error_message = page.get_by_text(<span class="tok-str">"Invalid credentials"</span>)
+
+    <span class="tok-kw">def</span> <span class="tok-fn">goto</span>(self):
+        self.page.goto(<span class="tok-str">"https://app.example.com/login"</span>)
+
+    <span class="tok-kw">def</span> <span class="tok-fn">login</span>(self, email: str, password: str):
+        self.email_input.fill(email)
+        self.password_input.fill(password)
+        self.login_button.click()</code></pre>
+      </div>
+
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>test_login_pom.py</div>
+        <pre><code><span class="tok-kw">from</span> playwright.sync_api <span class="tok-kw">import</span> expect
+<span class="tok-kw">from</span> pages.login_page <span class="tok-kw">import</span> LoginPage
+
+<span class="tok-kw">def</span> <span class="tok-fn">test_login</span>(page):
+    login_page = LoginPage(page)
+    login_page.goto()
+    login_page.login(<span class="tok-str">"user@example.com"</span>, <span class="tok-str">"secret123"</span>)
+    expect(page).to_have_url(<span class="tok-str">"https://app.example.com/dashboard"</span>)</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Benefit</b>
+        If the login button's selector changes tomorrow, you fix it in <em>one place</em> (<code class="inline">LoginPage</code>) instead of every test file that logs in.
+      </div>
+    </section>
+
+    <!-- ============ 26 PARALLEL ============ -->
+    <section class="topic" id="parallel">
+      <h2><span class="num">26</span> Parallel Execution</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>pip install pytest-xdist
+pytest -n auto          <span class="tok-com"># parallelize across all CPU cores</span>
+pytest -n 4              <span class="tok-com"># run with 4 worker processes</span></code></pre>
+      </div>
+      <div class="output-window">
+        <div class="output-label">Output</div>
+        <pre>gw0 [12] / gw1 [12] / gw2 [12] / gw3 [12]
+............
+12 passed in 9.87s</pre>
+      </div>
+      <p>Because every test gets its own isolated <code class="inline">context</code>/<code class="inline">page</code> fixture, tests are safe to run concurrently without interfering with each other's cookies or state.</p>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 27 DEBUG ============ -->
+    <section class="topic" id="debug">
+      <h2><span class="num">27</span> Debugging Tools</h2>
+
+      <h3>1. Playwright Inspector — step through actions live</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>PWDEBUG=1 python my_script.py
+<span class="tok-com"># or in pytest:</span>
+pytest --headed -s --pdb
+playwright test --debug   <span class="tok-com"># (JS CLI equivalent concept)</span></code></pre>
+      </div>
+      <p>Opens a GUI where you can step through each action, inspect locators, and view the DOM live.</p>
+
+      <h3>2. Codegen — record actions into code automatically</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>playwright codegen https://example.com
+playwright codegen --target python -o script.py https://example.com</code></pre>
+      </div>
+      <p>Opens a browser; every click/type you perform is recorded and converted into Python Playwright code in real time — excellent for discovering correct locators.</p>
+
+      <h3>3. Trace Viewer — post-mortem debugging</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>context.tracing.start(screenshots=<span class="tok-kw">True</span>, snapshots=<span class="tok-kw">True</span>, sources=<span class="tok-kw">True</span>)
+<span class="tok-com"># ... run your test steps ...</span>
+context.tracing.stop(path=<span class="tok-str">"trace.zip"</span>)</code></pre>
+      </div>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>bash</div>
+        <pre><code>playwright show-trace trace.zip</code></pre>
+      </div>
+      <p>Opens an interactive timeline: every action, network call, console log, and a DOM snapshot at each step — the single best way to debug CI failures you can't watch live.</p>
+
+      <h3>4. Console &amp; page errors</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>page.on(<span class="tok-str">"console"</span>, <span class="tok-kw">lambda</span> msg: print(<span class="tok-str">"CONSOLE:"</span>, msg.text))
+page.on(<span class="tok-str">"pageerror"</span>, <span class="tok-kw">lambda</span> exc: print(<span class="tok-str">"PAGE ERROR:"</span>, exc))</code></pre>
+      </div>
+
+      <h3>5. Slow motion</h3>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>Python</div>
+        <pre><code>browser = p.chromium.launch(headless=<span class="tok-kw">False</span>, slow_mo=<span class="tok-num">500</span>)  <span class="tok-com"># 500ms delay per action</span></code></pre>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 28 CI ============ -->
+    <section class="topic" id="ci">
+      <h2><span class="num">28</span> CI/CD Integration (GitHub Actions example)</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>.github/workflows/tests.yml</div>
+        <pre><code><span class="tok-kw">name</span>: Playwright Tests
+<span class="tok-kw">on</span>: [push, pull_request]
+<span class="tok-kw">jobs</span>:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: <span class="tok-str">'3.11'</span>
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps
+      - run: pytest --tracing=retain-on-failure
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/</code></pre>
+      </div>
+      <div class="callout">
+        <b>Tip</b>
+        <code class="inline">playwright install --with-deps</code> installs both the browsers AND the OS-level libraries they depend on — required on fresh Linux CI runners. Use <code class="inline">--tracing=retain-on-failure</code> so traces are only saved (and uploaded as artifacts) for failing tests, keeping CI storage lean.
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 29 BEST PRACTICES ============ -->
+    <section class="topic" id="bestpractices">
+      <h2><span class="num">29</span> Best Practices</h2>
+      <ul>
+        <li>Prefer <code class="inline">get_by_role</code> / <code class="inline">get_by_label</code> / <code class="inline">get_by_test_id</code> over brittle CSS/XPath selectors.</li>
+        <li>Never hardcode <code class="inline">time.sleep()</code> — rely on auto-waiting and <code class="inline">expect()</code>.</li>
+        <li>One <code class="inline">BrowserContext</code> per test for isolation; reuse the <code class="inline">Browser</code> across the whole run.</li>
+        <li>Save and reuse authenticated <code class="inline">storage_state</code> instead of logging in via UI every test.</li>
+        <li>Use the Page Object Model once your suite grows beyond a handful of tests.</li>
+        <li>Keep tests independent — no test should depend on another test's side effects.</li>
+        <li>Use <code class="inline">--tracing=retain-on-failure</code> in CI for fast root-causing.</li>
+        <li>Mock flaky third-party network calls (ads, analytics, payment sandboxes) with <code class="inline">page.route()</code>.</li>
+        <li>Run tests in parallel (<code class="inline">pytest-xdist</code>) to keep CI fast.</li>
+        <li>Assert on user-visible behaviour, not implementation details (e.g. assert visible success text, not an internal Redux state).</li>
+      </ul>
+    </section>
+
+    <!-- ============ 30 ERRORS ============ -->
+    <section class="topic" id="errors">
+      <h2><span class="num">30</span> Common Errors &amp; Troubleshooting</h2>
+      <table>
+        <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+        <tr><td><code class="inline">TimeoutError: locator.click: Timeout 30000ms exceeded</code></td><td>Element never became actionable (hidden, detached, or wrong selector)</td><td>Check the selector in Inspector/Codegen; increase timeout only as a last resort</td></tr>
+        <tr><td><code class="inline">Error: strict mode violation... resolved to 3 elements</code></td><td>Locator matched multiple elements but action expects one</td><td>Use <code class="inline">.first</code>, <code class="inline">.nth()</code>, or make the locator more specific</td></tr>
+        <tr><td><code class="inline">Executable doesn't exist...</code></td><td>Forgot to run <code class="inline">playwright install</code></td><td>Run <code class="inline">playwright install</code> (and <code class="inline">--with-deps</code> on Linux)</td></tr>
+        <tr><td>Element not interactable / intercepts pointer events</td><td>Something (modal/overlay) is covering the element</td><td>Wait for the overlay to close, or scroll/dismiss it first</td></tr>
+        <tr><td>Test passes locally, flaky in CI</td><td>Race conditions, missing waits, different viewport/headless rendering</td><td>Use <code class="inline">expect()</code> assertions, capture trace on failure, match CI viewport locally</td></tr>
+        <tr><td><code class="inline">Target page, context or browser has been closed</code></td><td>Interacting with a page/context after <code class="inline">.close()</code> was called</td><td>Check ordering — ensure actions run before cleanup</td></tr>
+      </table>
+    </section>
+
+    <hr class="div">
+
+    <!-- ============ 31 CHEATSHEET ============ -->
+    <section class="topic" id="cheatsheet">
+      <h2><span class="num">31</span> Quick Cheat Sheet</h2>
+      <div class="code-window">
+        <div class="code-titlebar"><div class="dots"><span></span><span></span><span></span></div>cheatsheet.py</div>
+        <pre><code><span class="tok-com"># Setup</span>
+p.chromium.launch(headless=<span class="tok-kw">True</span>)
+browser.new_context() / browser.new_page()
+context.new_page()
+
+<span class="tok-com"># Navigation</span>
+page.goto(url) | page.go_back() | page.go_forward() | page.reload()
+
+<span class="tok-com"># Locators</span>
+page.get_by_role(role, name=...) | get_by_text | get_by_label
+page.get_by_placeholder | get_by_test_id | get_by_alt_text
+page.locator(css_or_xpath)
+
+<span class="tok-com"># Actions</span>
+.click() .dblclick() .fill() .type() .check() .uncheck()
+.select_option() .hover() .drag_to() .set_input_files() .press()
+
+<span class="tok-com"># Waiting</span>
+page.wait_for_url() .wait_for_load_state() .wait_for_function()
+locator.wait_for(state=...)
+
+<span class="tok-com"># Assertions</span>
+expect(locator).to_be_visible() / to_have_text() / to_have_count()
+expect(page).to_have_title() / to_have_url()
+
+<span class="tok-com"># Capture</span>
+page.screenshot() | page.pdf() | context.tracing.start()/.stop()
+
+<span class="tok-com"># Cleanup</span>
+context.close() | browser.close()</code></pre>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Playwright + Python — Complete Learning Notes · Compiled reference for study purposes
+</footer>
+
+</body>
+</html>

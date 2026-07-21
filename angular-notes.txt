@@ -200,6 +200,12 @@ Rule of Thumb
 
 ✅ Events like refresh, logout, notification, edit, delete → Subject or BehaviorSubject
 
+Use Observable + subscribe() to get async data (HTTP, router events, WebSockets).
+
+Use signal() to store and expose application state.
+
+Use computed() to derive values from signals.
+
 So yes, when you want a service to act as a central source of truth and push updates to many subscribers, placing a BehaviorSubject inside the service between the API/data source and the components is often the better pattern.
 
 So in a BehaviorSubject pattern:

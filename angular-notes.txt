@@ -177,6 +177,20 @@ map():-Transforms emitted data into a new format.
 
 tap():-Performs side effects such as logging or debugging without modifying the emitted value.
 
+effect():- Runs code whenever a signal used inside it changes.
+similar to useEffect() in reactjs.
+
+signal():- A Signal is a reactive variable that stores state. When its value changes, Angular automatically updates any place using that signal.
+similar to useState in reactJS.
+set():-Replaces the signal's current value.
+update():-Updates the signal value based on its previous value.
+reduce():- it is a JavaScript array method that reduces a whole array into a single value.
+
+computed():- A computed signal is a value derived from other signals.
+You never update it directly.Angular recalculates it automatically whenever its dependent signals change.
+
+
+
 ================
 Rule of Thumb
 

@@ -1,12 +1,82 @@
-please continue and provide me all required this time fully
+WHAT IS JAVASCRIPT?
+👉 Programming language for web
+ex:- let name = "Mohan";
 
-provide complete code in this format.
+Angular:-
+A TypeScript-based frontend framework by Google(JS + Type safety)
+ex:- let name: string = "Mohan";
+Used to build Single Page Applications (SPA)
+Follows component-based architecture
 
+Components:-
 component.ts
-
 component.html
-
 component.scss
+
+Services
+Modules
+
+A Single Page Application (SPA) loads one HTML page (index.html) initially. After that, Angular dynamically updates the content inside the page without reloading the entire website.
+Angular is a SPA framework where the browser loads index.html once. The application starts from main.ts, which bootstraps the root component. Subsequent UI changes and route navigations update only the necessary components in the DOM, reducing page reloads, improving performance, and decreasing server load.
+
+Runs on a webserver and requires node js and npm
+
+to install angular=> npm I @angular/cli --location=global (or) npm install -g npm@11.17.0 --location=global
+
+to check installation=> ng v
+to create a app => ng new app-name
+to run angular app => ng serve 
+to create a component=> ng g component component-name
+project structure:-
+src/
+│
+├── app/
+│   │
+│   ├── core/                  ✅ App-wide singleton logic
+│   │   ├── services/          (Auth, API, global logic)
+│   │   ├── guards/            (route protection)
+│   │   ├── interceptors/      (HTTP control)
+│   │
+│   ├── shared/                ✅ Reusable UI components
+│   │   ├── button/
+│   │   ├── header/
+│   │   ├── footer/
+│   │
+│   ├── features/              ✅ Business modules/pages
+│   │   ├── auth/
+│   │   │    ├── login/
+│   │   │    │    ├── login.component.ts
+│   │   │    │    ├── login.component.html
+│   │   │    │    ├── login.component.css
+│   │   │
+│   │   ├── home/
+│   │   ├── user/
+│   │
+│   ├── app.component.ts       ✅ root component
+│   ├── app.component.html
+│   │
+│   ├── app-routing.module.ts  ✅ routes
+│   ├── app.module.ts          ✅ main module
+│
+├── assets/                    ✅ images, icons
+├── styles.css                 ✅ global styles
+
+=========================
+A Module = Group of related things:-
+Components
+Services
+Pipes
+Directives
+
+A module tells Angular:
+“These are my components, and these are my dependencies”.
+| Concept  | Example     |
+| -------- | ----------- |
+| School   | Angular App |
+| Class    | Module      |
+| Students | Components  |
+
+
 
 
 
@@ -79,3 +149,5 @@ Golden Rule (Interview Question):
 ✅ pipe() → before subscribe()
 ✅ tap() → inside pipe()
 ✅ map() → inside pipe()
+
+A service usually returns an Observable. The component subscribes to that Observable to receive data. Before the data reaches subscribe(), operators inside pipe() such as map(), filter(), and switchMap() can transform the data. tap() is used for side effects like logging and does not modify the data. Although component variables can technically be updated inside tap(), the recommended approach is to keep transformations in pipe() and update component state inside subscribe(). This keeps the code clean and maintainable.

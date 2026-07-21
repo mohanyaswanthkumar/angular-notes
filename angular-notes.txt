@@ -78,8 +78,6 @@ A module tells Angular:
 
 
 
-
-
 | Angular     | Purpose                                    | React Equivalent                                          |
 | ----------- | ------------------------------------------ | --------------------------------------------------------- |
 | Observable  | Stream of async values                     | Promise + EventEmitter (closest concept)                  |
@@ -101,11 +99,24 @@ A module tells Angular:
 | Promise                                | Observable                        |
 
 A more accurate version is:
+✅ An Observable is an object that produces a stream of data over time and allows other code to listen to that data.
+Backend/API
+     |
+     v
+Observable
+     |
+     v
+Subscriber (Component)
+Commonly Used Observable Methods:-
+observable.pipe(...)
+observable.subscribe(...)
 
 ✅ pipe() is a container for Observable operators.
 ✅ tap() is for side effects (logging, analytics, debugging, showing a loader, etc.) and does not modify the emitted value.
 ✅ If you want to modify the data before subscribe(), use operators like map(), filter(), switchMap(), etc., inside pipe().
 ✅ subscribe() is where you usually consume the final emitted value and update your component state.
+✅ finalize():- Runs when Observable finishes.
+
 
 this.userService.getAll()
   .pipe(
